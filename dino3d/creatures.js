@@ -11,7 +11,7 @@ export function eye(p,x,y,z,ry,r,iris,lidc,slit=false,brow=.0){const e=new T.Gro
 // Generic body: tail + trunk + neck as one loft, legs as re-posable lofts, a head group supplied by the species
 export function beast(c){const root=new T.Group(),base=C(c.base),dark=C(c.dark),belly=C(c.belly);
  const col=c.col||((k,u,sn,cs)=>{const n=fbm(u*20,sn*2.5,cs*2.5);k.copy(base).multiplyScalar(.78+.45*n);k.lerp(belly,ss(-.1,-.7,sn+.25*(n-.5)));const st=Math.sin(u*(c.bands||60)+2.4*noise(u*9,sn*2,cs));k.lerp(dark,ss(.2,.75,st)*ss(-.2,.5,sn)*(c.band??.8));k.lerp(dark,ss(.75,1,sn)*.55)});
- const B=new Loft(96,34,hide(...(c.scale||[5,14]),c.bump),col);root.add(B.mesh);const head=c.head();root.add(head);
+ const B=new Loft(96,34,hide(...(c.scale||[5,14]),c.bump),col);root.add(B.mesh);root.B=B;const head=c.head();root.add(head);
  const lm=hide(2,4,c.bump),fm=new T.MeshStandardMaterial({color:C(c.base).lerp(dark,.35),roughness:.8}),cm=new T.MeshPhysicalMaterial({color:c.claw||'#2a211a',roughness:.35,clearcoat:.5});
  const legs=c.legs.map((l,i)=>{const L=new Loft(30,20,lm,(k,u,sn,cs)=>{col(k,.4+u*.1,.25-.2*u,cs);k.lerp(dark,.35*u)});root.add(L.mesh);const f=new T.Group();root.add(f);const q=l.foot;put(f,S,fm,0,q*.55,0,q,q*.7,q);for(const a of l.toes||[-.55,0,.55]){const g=new T.Group();g.rotation.y=a;f.add(g);put(g,S,fm,0,q*.32,q*.75,q*.4,q*.36,q*.62);put(g,l.hoof?S:cone,cm,0,q*.26,q*(l.hoof?1.2:1.15),q*(l.hoof?.32:.2),q*(l.hoof?.27:.6),q*(l.hoof?.25:.2),l.hoof?0:Math.PI/2+.2)}return{...l,L,f}});
  root.pose=p=>{const t=p.t||0,by=(p.by??c.by)+(p.bob||0),sy=(p.sy??c.sy)+(p.bob||0),br=.02*Math.sin(t*1.8+(p.ph||0)),sw=p.sway||0,H=p.head,hp=V(H.x||0,H.y,H.z),q=new T.Quaternion().setFromEuler(new T.Euler(H.rx||0,H.ry||0,H.rz||0,'YXZ')),hd=V(0,0,1).applyQuaternion(q);
