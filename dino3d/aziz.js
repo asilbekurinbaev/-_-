@@ -26,7 +26,7 @@ export function makeAziz(){const g=new T.Group(),S=new T.SphereGeometry(1,48,36)
  {const b=new T.Group();b.position.set(0,cy-.0,-(RZ+e)*cr-.09);b.rotation.x=-.12;C.add(b);add(b,S,red,0,0,0,.235,.022,.185);noS(add(b,S,hull,0,0,0,.235+O,.022+O*.8,.185+O))}
  {const q=new T.Group();const a=1.22-.13;q.position.set(0,cy+.055,Math.sin(a)*(RZ+e)+.006);q.rotation.x=-.42;C.add(q);const half=(r,z,mt)=>{const o=add(q,new T.CircleGeometry(r,32,0,Math.PI),mt,0,-.045,z);return o};half(.098,.004,ink);half(.08,.008,skin);add(q,cap(.013,.17),ink,0,-.043,.004,1,1,1,0,0,Math.PI/2)}
  // clothes helper: coloured loft plus ink shell
- const wear=(mt,N=18,Mm=20)=>{const A=new Loft(N,Mm,mt),B=new Loft(N,Mm,hull);B.mesh.castShadow=B.mesh.receiveShadow=false;g.add(A.mesh,B.mesh);return(p,w,h,up)=>{A.pose(p,w,h,null,up);B.pose(p,w.map(x=>x+O*.85),h.map(x=>x+O*.85),null,up)}};
+ const wear=(mt,N=18,Mm=20)=>{const A=new Loft(N,Mm,mt),B=new Loft(N,Mm,hull);B.mesh.castShadow=B.mesh.receiveShadow=A.mesh.receiveShadow=false;g.add(A.mesh,B.mesh);return(p,w,h,up)=>{A.pose(p,w,h,null,up);B.pose(p,w.map(x=>x+O*.85),h.map(x=>x+O*.85),null,up)}};
  const shirt=wear(blue),pelv=wear(kh,10),sc=new T.Group();g.add(sc);const to=new T.TorusGeometry(.082,.036,12,28);add(sc,to,red,0,.012,0,1,1,1.2,Math.PI/2);noS(add(sc,new T.TorusGeometry(.082,.036+O*.8,12,28),hull,0,.012,0,1,1,1.2,Math.PI/2));const neck=add(g,cap(.03,.12),blk,0,0,0);
  const tail=wear(red,14,12);const bp=new T.Group();g.add(bp);const bg=cap(.125,.14);add(bp,bg,org,0,0,0,1.05,1,.75);noS(add(bp,bg,hull,0,0,0,1.05+O*7,1.06,.75+O*8));add(bp,S,org2,0,.09,-.015,.137,.09,.108);add(bp,bg,org2,0,-.06,-.075,.62,.42,.38);
  const L2=()=>{const L=new Loft(22,12,blk);g.add(L.mesh);return L};
@@ -39,7 +39,7 @@ export function makeAziz(){const g=new T.Group(),S=new T.SphereGeometry(1,48,36)
   shirt([hip.clone().addScaledVector(up,.03),hip.clone().addScaledVector(up,.2),hip.clone().addScaledVector(up,.35),nk.clone().addScaledVector(up,-.015)],[.128,.118+br,.105,.05],[.1,.095+br,.082,.045],V(0,0,1));
   pelv([hip.clone().addScaledVector(up,-.06),hip.clone(),hip.clone().addScaledVector(up,.07)],[.085,.112,.11],[.075,.088,.086],V(0,0,1));
   sc.position.copy(nk);sc.rotation.x=lean;neck.position.copy(nk);
-  bp.position.copy(hip).addScaledVector(up,.23).add(V(0,Math.sin(lean)*.18,-Math.cos(lean)*.18));bp.rotation.x=lean;
+  bp.position.copy(hip).addScaledVector(up,.23).add(V(0,Math.sin(lean)*.18,-Math.cos(lean)*.18));bp.rotation.x=lean;bp.visible=p.bag!==false;
   const w1=Math.sin(t*2.3)*.03;tail([nk.clone().add(V(.06,-.0,.085)),nk.clone().add(V(.1+w1,-.09,.125)),nk.clone().add(V(.1+w1*2,-.21,.13+w1))],[.026,.036,.046],[.011,.012,.011],V(0,0,1));
   H.position.copy(nk).add(V(Math.sin(t*47)*tr,.385*Math.cos(lean*.5)+Math.sin(t*53+1)*tr,.385*Math.sin(lean*.5)));H.rotation.set((p.rx||0)+lean*.4,p.ry||0,(p.rz||0)+Math.sin(t*41)*.006*f);
   const bl=p.blink||0,wd=1+((p.wide||1)-1)*2.2,X=(p.lx||0)*.05,Y=(p.ly||0)*.05+.005;for(const{s,e,q}of eyes){const x=s*.092+X,z=on(x,Y);e.position.set(x,Y,z-.003);e.rotation.set(-Y/RY,x/RX*1.05,0);e.scale.set(wd,wd*(1-.88*bl),1);q.visible=bl<.4}
@@ -48,4 +48,4 @@ export function makeAziz(){const g=new T.Group(),S=new T.SphereGeometry(1,48,36)
   const sh=nk.clone().addScaledVector(up,-.06);for(const a of arms){const s=a.s,h=(s<0?p.hl:p.hr)||V(s*.25,.55,.06),A=sh.clone().add(V(s*.075,0,0)),[E,C]=two(A,h,.265,.265,V(s*.9,-.5,-.6));a.L.pose([A,A.clone().lerp(E,.6),E,E.clone().lerp(C,.5),C],W4,W4,null,Z);const o2=A.clone().lerp(E,-.12);a.sl([o2,A.clone().lerp(E,.3),A.clone().lerp(E,.68)],[.042,.056,.064],[.042,.054,.06],Z);a.h.position.copy(C);a.h.rotation.x=p.hrx||0}
   for(const l of legs){const s=l.s,F=((s<0?p.fl:p.fr)||V(s*.11,.04,0)).clone().add(V(0,.025,0)),A=hip.clone().add(V(s*.052,-.02,0)),[K,Q]=two(A,F,.3,.3,V(s*.12,p.kup||0,1));l.L.pose([A,A.clone().lerp(K,.6),K,K.clone().lerp(Q,.5),Q],W4,W4,null,Z);l.sh([A.clone().lerp(K,-.1),A.clone().lerp(K,.4),A.clone().lerp(K,.86)],[.068,.075,.08],[.07,.075,.078],Z);l.pl.position.copy(A).lerp(K,.66);l.f.position.copy(Q).add(V(0,.0,.02))}
   drops.forEach((d,i)=>{const k=(t*.55+i*.37)%1,x=[-.28,.29,.24][i],y=.1-.28*k;d.position.set(x,y,on(x,y)+.012);d.visible=(p.sweat??f>.5)&&k<.92})};
- return g}
+ g.headG=H;return g}
