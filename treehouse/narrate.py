@@ -1,5 +1,5 @@
 """Mix a narration track over the finished soundtrack.
-usage: narrate.py MUSIC.wav PICKS.json OUT.wav [plain|energy|trailer]   (PICKS: [[start_s, max_len_s, "take.wav"], ...])
+usage: narrate.py MUSIC.wav PICKS.json OUT.wav [plain|energy|trailer|cartoon]   (PICKS: [[start_s, max_len_s, "take.wav"], ...])
 Trims each take, speeds it up a little only if it overruns its slot, evens out loudness, ducks everything else under it."""
 import sys, json, subprocess, numpy as np
 from scipy.io import wavfile
@@ -7,9 +7,9 @@ from scipy.signal import fftconvolve
 SR = 48000
 def conv(a, b, m): return np.maximum(fftconvolve(a, b, m), 0)
 STYLE = sys.argv[4] if len(sys.argv) > 4 else 'plain'
-PRE = dict(plain='', energy='', trailer=',rubberband=pitch=0.88:formant=shifted')[STYLE]
+PRE = dict(plain='', energy='', trailer=',rubberband=pitch=0.88:formant=shifted', cartoon=',rubberband=pitch=1.27:formant=shifted')[STYLE]
 BASE = 'equalizer=f=250:t=q:w=1:g=-1.5,equalizer=f=3500:t=q:w=1:g=2,acompressor=threshold=-20dB:ratio=3:attack=8:release=120:makeup=1.6'
-POST = dict(plain=BASE, energy=BASE+',treble=g=2.5:f=6000,aecho=1:1:55|110:.13|.07',
+POST = dict(plain=BASE, cartoon=BASE+',treble=g=1.5:f=5000', energy=BASE+',treble=g=2.5:f=6000,aecho=1:1:55|110:.13|.07',
             trailer='bass=g=4:f=110,equalizer=f=300:t=q:w=1:g=-2,equalizer=f=3200:t=q:w=1:g=5,acompressor=threshold=-24dB:ratio=4:attack=5:release=140:makeup=2,aecho=1:1:70|145:.09|.05')[STYLE]
 def load(f, af='anull', ch=1): return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-af', af, '-ac', str(ch), '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout, np.float32).reshape(-1, ch).astype(float)
 bed = load(sys.argv[1], ch=2); N = len(bed); vo = np.zeros(N)
@@ -44,6 +44,6 @@ def accents():
 # gentle levelling + presence, then duck the bed ~12 dB with soft edges
 wavfile.write(sys.argv[3]+'_v.wav', SR, vo.astype(np.float32)); vo = load(sys.argv[3]+'_v.wav', POST)[:N, 0]
 vo = np.pad(vo, (0, N-len(vo))); on = (np.sqrt(conv(vo**2, np.ones(9600)/9600, 'same')) > .006).astype(float)
-w = np.hanning(int(.45*SR)); on = conv(on, w/w.sum(), 'same'); mix = bed*(1-.76*on)[:, None]+vo[:, None]*1.15+(0 if STYLE == 'plain' else accents())
+w = np.hanning(int(.45*SR)); on = conv(on, w/w.sum(), 'same'); mix = bed*(1-.76*on)[:, None]+vo[:, None]*1.15+(0 if STYLE in ('plain', 'cartoon') else accents())
 mix = np.tanh(mix*1.1)/1.1; mix *= .89/np.abs(mix).max(); wavfile.write(sys.argv[3], SR, mix.astype(np.float32)); wavfile.write(sys.argv[3].replace('.wav', '_voice.wav'), SR, vo.astype(np.float32))
 print('voice/bed under speech dB', round(20*np.log10(np.sqrt((vo[on > .9]**2).mean())/np.sqrt(((bed*(1-.76*on)[:, None]).mean(1)[on > .9]**2).mean())), 1))
