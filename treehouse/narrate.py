@@ -7,15 +7,15 @@ from scipy.signal import fftconvolve
 SR = 48000
 def conv(a, b, m): return np.maximum(fftconvolve(a, b, m), 0)
 STYLE = sys.argv[4] if len(sys.argv) > 4 else 'plain'
-PRE = dict(plain='', energy='', trailer=',rubberband=pitch=0.84:formant=shifted')[STYLE]
+PRE = dict(plain='', energy='', trailer=',rubberband=pitch=0.88:formant=shifted')[STYLE]
 BASE = 'equalizer=f=250:t=q:w=1:g=-1.5,equalizer=f=3500:t=q:w=1:g=2,acompressor=threshold=-20dB:ratio=3:attack=8:release=120:makeup=1.6'
 POST = dict(plain=BASE, energy=BASE+',treble=g=2.5:f=6000,aecho=1:1:55|110:.13|.07',
-            trailer='bass=g=4:f=110,equalizer=f=300:t=q:w=1:g=-2,equalizer=f=3000:t=q:w=1:g=3.5,acompressor=threshold=-24dB:ratio=4:attack=5:release=140:makeup=2,aecho=1:1:70|145|230:.18|.12|.08')[STYLE]
+            trailer='bass=g=4:f=110,equalizer=f=300:t=q:w=1:g=-2,equalizer=f=3200:t=q:w=1:g=5,acompressor=threshold=-24dB:ratio=4:attack=5:release=140:makeup=2,aecho=1:1:70|145:.09|.05')[STYLE]
 def load(f, af='anull', ch=1): return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-af', af, '-ac', str(ch), '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout, np.float32).reshape(-1, ch).astype(float)
 bed = load(sys.argv[1], ch=2); N = len(bed); vo = np.zeros(N)
 def trim(x):
-    e = np.sqrt(conv(x**2, np.ones(960)/960, 'same')); i = np.where(e > e.max()*.02)[0]
-    return x[max(0, i[0]-1400):i[-1]+3800]
+    e = np.sqrt(conv(x**2, np.ones(960)/960, 'same')); i = np.where(e > e.max()*.012)[0]
+    return x[max(0, i[0]-3400):i[-1]+3800]
 for t, room, f in json.load(open(sys.argv[2])):
     x = trim(load(f, 'highpass=f=75'+PRE)[:, 0]); r = len(x)/SR/room
     if r > 1:
@@ -37,8 +37,8 @@ def accents():
         y *= t**2 if rise else np.sin(np.pi*t)**2
         return y/np.abs(y).max()
     def boom(d=1.6): t = np.arange(int(d*SR))/SR; return np.sin(2*np.pi*(42*t+9*(1-np.exp(-t*9))))*np.exp(-t*3.2)*np.minimum(1, t/.004)
-    for t, g in ((.1, .4), (21.1, .4), (31.6, .32), (55.1, .5)): put(boom(), t, g)
-    for t in (3.35, 15.1, 27.5, 41.0, 44.4): put(sweep(.7, False), t, .13)
+    for t, g in ((.1, .4), (20.7, .34), (31.2, .28), (55.1, .5)): put(boom(), t, g)
+    for t in (3.35, 15.1, 27.3, 44.1): put(sweep(.7, False), t, .13)
     put(sweep(2.4, True), 52.7, .16)
     return out
 # gentle levelling + presence, then duck the bed ~12 dB with soft edges
