@@ -296,7 +296,9 @@ def build_trees():
     bm.to_mesh(rk); bm.free(); rk.materials.append(ROCK)
     for k in range(60):
         y = R.uniform(-30, -5); x = pathx(y)+R.choice((-1, 1))*R.uniform(1.1, 6); s = R.uniform(.08, .42)
-        obj('rock', rk, None, M.Translation((x, y, gh(x, y)+s*.2)) @ M.Rotation(R.uniform(0, 6), 4, 'Z') @ M.Diagonal((s, s*.8, s*.6, 1)), True)
+        a = R.uniform(0, 6)
+        if -6.2-s < x < -2.2+s and -9.3-s < y < -5.9+s: continue  # keep the material piles clear
+        obj('rock', rk, None, M.Translation((x, y, gh(x, y)+s*.2)) @ M.Rotation(a, 4, 'Z') @ M.Diagonal((s, s*.8, s*.6, 1)), True)
     # flowers
     for ci, c in enumerate([(.9, .85, .9), (.95, .5, .08), (.55, .25, .8), (.95, .3, .4)]):
         vs, fs = [], []
