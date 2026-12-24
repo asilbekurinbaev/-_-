@@ -4,6 +4,8 @@ import numpy as np
 from mathutils import Vector as V, Matrix as M, noise
 R = random.Random(7)
 H = 4.0            # platform height
+HERO = True        # False leaves the clearing empty
+FOOT = []          # [(x0, x1, y0, y1)]: grass in rect i becomes a separate object, 'grass_i'
 scene = bpy.context.scene
 for o in list(bpy.data.objects): bpy.data.objects.remove(o)
 MATS = {}
@@ -217,8 +219,10 @@ def build_ground():
     lx, ly = np.cos(t), np.sin(t); b = rs.rand(N)*2*np.pi; bx, by = np.cos(b)*h*.45, np.sin(b)*h*.45
     P = np.stack([np.stack([x-lx*w, y-ly*w, z-.02], 1), np.stack([x+lx*w, y+ly*w, z-.02], 1),
                   np.stack([x+lx*w*.7+bx*.35, y+ly*w*.7+by*.35, z+h*.6], 1), np.stack([x+bx, y+by, z+h], 1)], 1).reshape(-1, 3)
-    i = np.arange(N)[:, None]*4; F = i+np.array([[0, 1, 2, 3]])
-    obj('grass', npmesh('grass', P, F), leafmat('grassm', (.30, .52, .07), (.13, .33, .04)))
+    gm = leafmat('grassm', (.30, .52, .07), (.13, .33, .04)); rest = np.ones(N, bool); V4 = P.reshape(-1, 4, 3)
+    def patch(nm, k): v = V4[k]; obj(nm, npmesh(nm, v.reshape(-1, 3), np.arange(len(v)*4).reshape(-1, 4)), gm)
+    for i, (x0, x1, y0, y1) in enumerate(FOOT): q = rest & (x > x0) & (x < x1) & (y > y0) & (y < y1); rest &= ~q; patch('grass_%d' % i, q)
+    patch('grass', rest)
 
 # ---------- trees ----------
 def cluster_np(seed, n, size, squash=.8):
@@ -260,7 +264,9 @@ def build_trees():
         if any((x-p)**2+(y-q)**2 < 9 for p, q in pos): continue
         pos.append((x, y)); s = R.uniform(.85, 1.3)
         TREES.append(obj('tree', R.choice(var), None, M.Translation((x, y, gh(x, y))) @ M.Rotation(R.uniform(0, 6), 4, 'Z') @ M.Scale(s, 4)))
-    # hero tree
+    if HERO: build_hero()
+    build_under()
+def build_hero():
     def rf(a, z): return 1+(.20*math.sin(5*a+.6)+.10*math.sin(9*a+2))*math.exp(-z*.75)+.035*math.sin(7*a+z*.7)+.02*math.sin(13*a-z)
     prof = [(2.35, -.4), (2.0, .05), (1.62, .4), (1.38, .9), (1.2, 1.7), (1.08, 3), (1.0, 5), (.93, 7), (.86, 9), (.74, 11), (.55, 13), (.3, 15.5)]
     zz = np.linspace(-.4, 15.5, 60); rr = np.interp(zz, [p[1] for p in prof], [p[0] for p in prof])
@@ -284,7 +290,7 @@ def build_trees():
         p = V((7.0*math.sin(ph)*math.cos(a)*q, 7.0*math.sin(ph)*math.sin(a)*q, 13.0+5.2*math.cos(ph)*q))
         if p.z < 11.3 and math.hypot(p.x, p.y) < 4.6: continue
         cl_at(p, R.uniform(1.5, 2.2))
-    # undergrowth
+def build_under():
     bush = leafcluster(50, 380, .16); bush.materials.append(LEAF2); bush2 = leafcluster(51, 380, .16); bush2.materials.append(LEAF3)
     for k in range(330):
         r = R.uniform(7, 40); a = R.uniform(0, 6.283); x, y = r*math.cos(a), r*math.sin(a)
