@@ -17,3 +17,5 @@ The English version was made with the music track given to `titles.py` as a 5th 
 ## Second film: Léo Major, Zwolle 1945
 
 `film_leo.py OUT all` renders it with the same parts. Set `STORY=leo` for `music.py` (`sfx_leo.py`) and `titles.py` (`captions_leo.py`).
+Final files (stored without sound for the same reason): `leo_major_uz.mp4`, `leo_major_en.mp4`. Both have the bass jump.
+Sources differ on the number of prisoners (from ten to more than fifty) and on who set fire to the Gestapo building; the counter scenes are illustrative.
