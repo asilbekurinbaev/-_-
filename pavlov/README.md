@@ -13,3 +13,7 @@ Cut to 26 bars at 108 bpm: loud hook, quiet part, drop at 20 s, day counter, nam
 Final files (`pavlov_uyi_uz.mp4`, `pavlovs_house_en.mp4`): `titles.py` output re-encoded with x264 two-pass at 6.3 Mbit/s.
 They are stored here without sound, because the music track belongs to someone else.
 The English version was made with the music track given to `titles.py` as a 5th argument: the screen jumps on its bass hits.
+
+## Second film: Léo Major, Zwolle 1945
+
+`film_leo.py OUT all` renders it with the same parts. Set `STORY=leo` for `music.py` (`sfx_leo.py`) and `titles.py` (`captions_leo.py`).

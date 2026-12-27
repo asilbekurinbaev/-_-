@@ -418,7 +418,7 @@ def uniform(kind):
     f=flat; base=dict(skin=f('skin',(1,1,1),.55,colattr=True,bump=(260,.05)),dark=f('dark',(.015,.01,.01),.8),teeth=f('teeth',(.65,.6,.5),.4),leather=f('leather',(.10,.045,.018),.5,bump=(120,.15)),brass=f('brass',(.75,.5,.18),.3,.9),canvas=f('canvas',(.46,.36,.16),.9,bump=(300,.2)),red=f('red',(.65,.02,.015),.35),boots=f('boots',(.022,.018,.016),.42,bump=(60,.12)),tab=f('tab',(.45,.04,.03),.7),fur=f('fur',(.075,.088,.045),1.,bump=(150,1.)),scarf=f('scarf',(.30,.20,.15),.9,bump=(90,.2)),doppa=doppa())
     cloth=dict(tunic=((.105,.145,.034),(.078,.110,.030),(.040,.078,.018)),quilt=((.130,.140,.045),(.085,.105,.032),(.040,.078,.018)),german=((.085,.115,.130),(.070,.090,.105),(.045,.060,.070)),canada=((.190,.130,.045),(.165,.112,.040),(.085,.095,.032)),coat=((.13,.10,.075),(.06,.055,.055),(.1,.1,.1)),woman=((.09,.10,.15),(.05,.05,.06),(.1,.1,.1)),suit=((.028,.055,.150),(.022,.040,.100),(.1,.1,.1)))[kind]
     base['top']=f(kind+'top',cloth[0],.92,var=(3,.06)) if kind!='quilt' else quilt(cloth[0]); base['pants']=f(kind+'pants',cloth[1],.92,var=(3,.06)); base['helmet']=f(kind+'helmet',cloth[2],.34,.0,spec=.6); 
-    if kind=='canada': base['tab']=f('ctab',(.42,.03,.03),.7); base['canvas']=f('cstrap',(.36,.32,.17),.9)
+    if kind=='canada': base['tab']=f('ctab',(.085,.060,.022),.8); base['canvas']=f('cstrap',(.36,.32,.17),.9)
     if kind=='german': base['tab']=f('gtab',(.03,.05,.04),.8); base['canvas']=f('gstrap',(.03,.028,.025),.6)
     base['bottomcoat']=f(kind+'sk',cloth[1],.92,var=(9,.2)); return base
 def quilt(c):

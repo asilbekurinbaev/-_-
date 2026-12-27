@@ -25,6 +25,7 @@ T=[('s01',0,.5,[('STALINGRAD, 1942',b,60),('ONE HOUSE.',w,104,0.)],[('СТАЛИ
 ('s24',0,.5,[('BUT HE',w,96),('WENT HOME.',b,96)],[('У ЭСА',w,96),('УЙИГА ҚАЙТДИ.',b,80)]),('s24',.5,1,[('AND RAISED',w,88),('14 CHILDREN.',r,96)],[('14 ФАРЗАНД',r,94),('ТАРБИЯЛАДИ.',w,86)]),
 ('s25',0,1,[('KAMOLJON',r,104),('TURGUNOV',r,104,.12),('THE LAST DEFENDER.',w,68,.5)],[('КОМОЛЖОН',r,100),('ТУРҒУНОВ',r,102,.12),('ОХИРГИ ҲИМОЯЧИ.',w,74,.5)]),
 ('s26',.0,1,[('ONE HOUSE.',w,98),('58 DAYS.',w,98,.3333),('NEVER SURRENDERED.',r,68,.6667)],[('БИТТА УЙ.',w,98),('58 КУН.',w,98,.3333),('ТАСЛИМ БЎЛМАДИ.',r,76,.6667)])]
+if os.environ.get('STORY'): sys.path.insert(0,HERE); T=__import__('captions_'+os.environ['STORY']).T   # another film's captions
 SX=.86
 def word(tx,col,sz):
     f=ImageFont.truetype(F,sz); f.set_variation_by_axes([32,760]) ; bb=f.getbbox(tx); p=30; im=Image.new('L',(int((bb[2]-bb[0])*1.05)+2*p,int(sz*1.1)+2*p),0); d=ImageDraw.Draw(im); x=p-bb[0]

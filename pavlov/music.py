@@ -83,23 +83,26 @@ def boom(d=2.4,far=0):
     x=np.tanh(x*.9)+(0 if far else deb); x[:40]*=np.linspace(0,1,40); return x/np.abs(x).max()
 def shot(big=0): d=1.3 if big else .28; t=T(d); x=N(d)*np.exp(-t*(26 if big else 60))*1.2+lp(N(d),900)*np.exp(-t*(9 if big else 30))*1.4+np.sin(2*np.pi*(60 if big else 120)*t)*np.exp(-t*14)*.8; x=np.tanh(x*1.5); x[:12]*=np.linspace(0,1,12); return x/np.abs(x).max()
 def rumble(d): t=T(d); x=lp(N(d),120)*4*(1+.5*np.sign(np.sin(2*np.pi*23*t))*.6)+bp(N(d),500,1800)*.25*(np.sin(2*np.pi*11*t)>.6); e=np.minimum(1,np.minimum(t/.15,(d-t)/.15)); return x*e/np.abs(x).max()
-for k,b,g,p,far in[('s01',.55,.5,-.4,0),('s01',1.35,.6,.3,0),('s02',.9,.45,-.4,0),('s03',.35,.55,-.3,0),('s03',1.0,.6,0,0),('s03',1.4,.55,.4,0),('s04',.9,.4,.3,0),('s05',.5,.35,.4,1),('s05',1.5,.35,-.4,1),('s15',.21,.95,0,0),('s16',.7,.5,-.4,0),('s18',.12,.85,-.1,0),('s18',.6,.6,.4,0),('s21',.25,.7,.1,0),('s21',.8,.5,.4,0),('s21',1.2,.7,-.4,0)]: put(ST[k]+b,boom(far=far),g,p)
-put(ST['s14']+.2,shot(1),.95); put(ST['s20']+.45,shot(1),.85)
-for i in range(12): put(ST['s11']+i/11,shot(),.42,-.1)
-for i in range(14): put(ST['s17']+i/13,shot(),.36,.1)
-for k in('s02','s08','s18','s21','s01'): [put(ST[k]+a,lp(shot(),1800),.09,rs.uniform(-.7,.7)) for a in np.sort(rs.uniform(0,2 if k!='s18' else 1,16 if k!='s18' else 9))]
-put(ST['s03'],rumble(BAR),.42); put(ST['s12'],rumble(BAR),.5); put(ST['s15'],rumble(.5),.4)
-def bed(a,z,x,g): d=z-a; x=x(d+.3); t=T(d+.3); e=np.minimum(1,np.minimum(t/.12,np.maximum(0,d+.3-t)/.28)); put(a,x[:len(e)]*e,g)
-fire=lambda d: bp(N(d),90,700)*.6+bp(N(d),1500,7000)*(rs.rand(int(d*SR))>.9992).astype(float).cumsum()*0+np.convolve((rs.rand(int(d*SR))>.99965)*rs.uniform(.3,1,int(d*SR)),np.exp(-np.arange(300)/40)*rs.normal(size=300),'same')*1.2
-wind=lambda d: bp(N(d),180,900)*(.6+.4*np.sin(2*np.pi*.35*T(d)))
-bed(0,4*BAR,fire,.10); bed(8*BAR,10*BAR,fire,.10); bed(13*BAR,14*BAR,fire,.18); bed(ST['s19'],ST['s20'],fire,.12); bed(ST['s05'],ST['s09'],wind,.07); bed(ST['s13'],ST['s14'],wind,.10); bed(ST['s21'],ST['s24'],wind,.13); bed(ST['s26'],25*BAR,wind,.08)
-step=lambda: (lp(N(.12),900)*np.exp(-T(.12)*45)); 
-for i in range(9): put(ST['s08']+i*.26,step(),.35,rs.uniform(-.4,.4)); put(ST['s05']+i*.18,step(),.28,rs.uniform(-.4,.4))
-put(ST['s06']+.12,lp(shot(1),700),.6)
-for i in range(11): put(ST['s26']+.2+i*.5,step()*1.,.32)
-for i in range(16):  # birds
-    a=rs.uniform(ST['s24'],ST['s26']-.4); d=.09; t=T(d); f0=rs.uniform(3000,4600)
-    for j in range(rs.randint(2,5)): put(a+j*.12,np.sin(2*np.pi*(f0*t+rs.uniform(-6000,6000)*t*t))*np.sin(np.pi*t/d)**2,.035,rs.uniform(-.8,.8))
+STORY=os.environ.get('STORY')
+if STORY: exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'sfx_%s.py'%STORY)).read())
+else:
+    for k,b,g,p,far in[('s01',.55,.5,-.4,0),('s01',1.35,.6,.3,0),('s02',.9,.45,-.4,0),('s03',.35,.55,-.3,0),('s03',1.0,.6,0,0),('s03',1.4,.55,.4,0),('s04',.9,.4,.3,0),('s05',.5,.35,.4,1),('s05',1.5,.35,-.4,1),('s15',.21,.95,0,0),('s16',.7,.5,-.4,0),('s18',.12,.85,-.1,0),('s18',.6,.6,.4,0),('s21',.25,.7,.1,0),('s21',.8,.5,.4,0),('s21',1.2,.7,-.4,0)]: put(ST[k]+b,boom(far=far),g,p)
+    put(ST['s14']+.2,shot(1),.95); put(ST['s20']+.45,shot(1),.85)
+    for i in range(12): put(ST['s11']+i/11,shot(),.42,-.1)
+    for i in range(14): put(ST['s17']+i/13,shot(),.36,.1)
+    for k in('s02','s08','s18','s21','s01'): [put(ST[k]+a,lp(shot(),1800),.09,rs.uniform(-.7,.7)) for a in np.sort(rs.uniform(0,2 if k!='s18' else 1,16 if k!='s18' else 9))]
+    put(ST['s03'],rumble(BAR),.42); put(ST['s12'],rumble(BAR),.5); put(ST['s15'],rumble(.5),.4)
+    def bed(a,z,x,g): d=z-a; x=x(d+.3); t=T(d+.3); e=np.minimum(1,np.minimum(t/.12,np.maximum(0,d+.3-t)/.28)); put(a,x[:len(e)]*e,g)
+    fire=lambda d: bp(N(d),90,700)*.6+bp(N(d),1500,7000)*(rs.rand(int(d*SR))>.9992).astype(float).cumsum()*0+np.convolve((rs.rand(int(d*SR))>.99965)*rs.uniform(.3,1,int(d*SR)),np.exp(-np.arange(300)/40)*rs.normal(size=300),'same')*1.2
+    wind=lambda d: bp(N(d),180,900)*(.6+.4*np.sin(2*np.pi*.35*T(d)))
+    bed(0,4*BAR,fire,.10); bed(8*BAR,10*BAR,fire,.10); bed(13*BAR,14*BAR,fire,.18); bed(ST['s19'],ST['s20'],fire,.12); bed(ST['s05'],ST['s09'],wind,.07); bed(ST['s13'],ST['s14'],wind,.10); bed(ST['s21'],ST['s24'],wind,.13); bed(ST['s26'],25*BAR,wind,.08)
+    step=lambda: (lp(N(.12),900)*np.exp(-T(.12)*45)); 
+    for i in range(9): put(ST['s08']+i*.26,step(),.35,rs.uniform(-.4,.4)); put(ST['s05']+i*.18,step(),.28,rs.uniform(-.4,.4))
+    put(ST['s06']+.12,lp(shot(1),700),.6)
+    for i in range(11): put(ST['s26']+.2+i*.5,step()*1.,.32)
+    for i in range(16):  # birds
+        a=rs.uniform(ST['s24'],ST['s26']-.4); d=.09; t=T(d); f0=rs.uniform(3000,4600)
+        for j in range(rs.randint(2,5)): put(a+j*.12,np.sin(2*np.pi*(f0*t+rs.uniform(-6000,6000)*t*t))*np.sin(np.pi*t/d)**2,.035,rs.uniform(-.8,.8))
 w2=np.stack([fftconvolve(fx[:,i],ir[:,i])[:L] for i in(0,1)],1); fx=fx+.10*w2
 if len(sys.argv)>2:   # use a given track (wav) instead of the score: python music.py out.wav track.wav
     from scipy.signal import resample_poly
