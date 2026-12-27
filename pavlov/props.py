@@ -22,7 +22,7 @@ def build(name,items,mats,bev=.003,smooth=True):
     o=bpy.data.objects.new(name,me); bpy.context.scene.collection.objects.link(o)
     if bev: q=o.modifiers.new('b','BEVEL'); q.width=bev; q.segments=2; q.limit_method='ANGLE'; q.harden_normals=True
     return o
-def gunm(): return [flat('gunmetal',(.035,.037,.042),.35,.7,bump=(80,.1)),flat('wood',(.20,.075,.025),.5,bump=(60,.2),var=(18,.35)),flat('wrap',(.3,.26,.16),.95)]
+def gunm(): return [flat('gunmetal',(.030,.033,.042),.45,.25,bump=(80,.1)),flat('wood',(.20,.075,.025),.5,bump=(60,.2),var=(18,.35)),flat('wrap',(.3,.26,.16),.95)]
 def rect(y,z,w,h): return np.array([[-w/2,y,z-h/2],[w/2,y,z-h/2],[w/2,y,z+h/2],[-w/2,y,z+h/2]])
 # weapons: barrel along -Y, up +Z, origin at the trigger hand grip
 def ptrd():

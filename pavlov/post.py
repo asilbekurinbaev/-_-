@@ -56,13 +56,25 @@ def one(p):
         r=np.random.RandomState(11+len(kd['k'])); N=kd['n']; B=kd.get('box',7.); p0=r.rand(N,3)*2*B; vel=np.array(kd['v']); p=p0+vel*t+np.sin(t*r.uniform(.6,2,(N,3))+r.rand(N,3)*6)*.18; p=(p-cam[:3,3]+B)%(2*B)-B
         q=p@cam[:3,:3]; d=-q[:,2]; ok=(d>.6); q,d=q[ok],d[ok]; px=W/2+q[:,0]/d*fl; py=H/2-q[:,1]/d*fl; sz=kd['s']*(.5+r.rand(N)[ok])/d*fl; br=(.4+.6*r.rand(N)[ok])*(1 if kd['k']!='ember' else .5+.5*np.sin(t*9+np.arange(len(d))))
         for x,y,s_,b,dd in zip(px,py,sz,br,d): paste(im,zz,x,y,min(max(s_*2.2,1.6),26),GL,None,kd['c'],b*kd['a']*min(1,14/max(s_*2.2,1)),dd,kd['k']!='ash',0,.1)
+    # flying rubble: tumbling low-poly shards, blurred by distance from focus
+    if 'deb' in st:
+        kd=st['deb']; r=np.random.RandomState(5); N=kd['n']*4; B=kd['box']; p=r.rand(N,3)*2*B+np.array(kd['v'])*r.uniform(.5,1.5,(N,1))*t; p=(p-cam[:3,3]+B)%(2*B)-B; q=p@cam[:3,:3]; sh=[(r.uniform(.6,1.,7)*(np.array([1,.7]*4)[:7]),r.uniform(0,6.3),r.uniform(-4,4),r.uniform(.4,1.7)) for _ in range(N)]
+        for i in np.argsort(q[:,2]):
+            d=-q[i,2]; 
+            if d<1.3: continue
+            x,y=W/2+q[i,0]/d*fl,H/2-q[i,1]/d*fl; rr=kd['s']*sh[i][3]/d*fl
+            if y>H*.56 or not(-60<x<W+60 and y>-60) or rr<2 or rr>95 or abs(x-W/2)<W*.17 and y>H*.13: continue
+            a=np.linspace(0,2*np.pi,7,endpoint=False); rt=sh[i][1]+sh[i][2]*t; P=np.stack([np.cos(a)*sh[i][0],np.sin(a)*sh[i][0]*.72],1)*rr; c_,s_=np.cos(rt),np.sin(rt); P=P@np.array([[c_,s_],[-s_,c_]]); pd=int(rr*1.5+8); x0,y0=int(x)-pd,int(y)-pd; X0,Y0,X1,Y1=max(0,x0),max(0,y0),min(W,x0+2*pd),min(H,y0+2*pd)
+            if X1<=X0 or Y1<=Y0: continue
+            M=np.zeros((2*pd,2*pd),'f'); K=np.zeros_like(M); cv2.fillPoly(M,[np.int32((P+pd)*8)],1.,cv2.LINE_AA,3); cv2.fillPoly(K,[np.int32((np.vstack([P[:4],P[:1]*.1])+pd)*8)],1.,cv2.LINE_AA,3); sg=.7+rr*.035+abs(1/d-.2)*7; M=cv2.GaussianBlur(M,(0,0),sg); K=cv2.GaussianBlur(K,(0,0),sg)
+            sl=(slice(Y0-y0,Y1-y0),slice(X0-x0,X1-x0)); m=M[sl]*(zz[Y0:Y1,X0:X1]>d); ff=1-np.exp(-d*.05); col=(np.array([.10,.045,.028])+K[sl][...,None]*np.array(st['hor'])*.10)*(1-ff)+fc*ff; R=im[Y0:Y1,X0:X1]; R*=1-m[...,None]; R+=m[...,None]*col
     im*=st.get('exp',1)
     b=np.maximum(im-st.get('bth',1.),0); bl=cv2.GaussianBlur(cv2.resize(b,(W//4,H//4),interpolation=cv2.INTER_AREA),(0,0),5)+cv2.GaussianBlur(cv2.resize(b,(W//8,H//8),interpolation=cv2.INTER_AREA),(0,0),9).repeat(2,0).repeat(2,1); im+=cv2.resize(bl,(W,H))*st.get('bloom',.35)
     im=tone(im*.82); g=np.array(st.get('gain',(1,1,1))); im=im**(1/st.get('gam',1.0))*g
     lum=im.mean(-1,keepdims=True); im=lum+(im-lum)*st.get('sat',1.12); im=np.clip(im,0,1); im=im*im*(3-2*im)*.35+im*.65
     Y,X_=np.mgrid[-1:1:H*1j,-1:1:W*1j]; vg=1-.42*np.clip((X_**2*.6+Y**2*.8)-.25,0,1); im*=vg[...,None]
     im=np.where(im<=.0031308,im*12.92,1.055*np.maximum(im,1e-6)**(1/2.4)-.055) if st.get('lin',True) else im
-    im+=np.random.RandomState(int(t*1000)%99999).normal(0,.011,(H,W,1)); 
+    im+=np.random.RandomState(int(t*1000)%99999).normal(0,.006,(H,W,1)); 
     if X.get('fade',1)<1: im*=X['fade']
     if X.get('flash',0)>0: im=im+(1-im)*X['flash']*np.array([1,.9,.75])
     os.makedirs(os.path.dirname(out),exist_ok=True); cv2.imwrite(out,(np.clip(im[...,::-1],0,1)*255+.5).astype('u1'))

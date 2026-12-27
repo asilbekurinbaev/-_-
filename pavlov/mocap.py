@@ -31,6 +31,15 @@ class Clip:
         X=s.X; leg=np.linalg.norm(X['LeftUpLeg']-X['LeftLeg'],axis=1).mean()+np.linalg.norm(X['LeftLeg']-X['LeftFoot'],axis=1).mean(); s.leg=leg
         z=min(X['LeftFoot'][:,2].min(),X['RightFoot'][:,2].min()); v=X['Hips'][-1]-X['Hips'][0]; s.yaw=np.arctan2(v[0],-v[1]) if np.hypot(v[0],v[1])>leg else 0; Q=ax(UP,-s.yaw); h=X['Hips'][0]*[1,1,0]+[0,0,z]
         for k in X: X[k]=(X[k]-h)@Q.T
+    def loop(s):
+        """cut one clean stride cycle out of the clip; s.per seconds, s.sp metres per second for leg length 1"""
+        K=['LeftLeg','LeftFoot','RightLeg','RightFoot','LeftArm','RightArm','Hips']; hp=s.X['Hips']*[1,1,0]; Q=np.concatenate([s.X[k]-hp for k in K],1); best=min((np.abs(Q[a:a+3]-Q[a+p:a+p+3]).mean(),a,p) for a in range(2,s.nf-26) for p in range(20,min(40,s.nf-a-9)))
+        _,a,p=best; d=(hp[a+p]-hp[a]); X={}
+        for k,v in s.X.items():
+            c=v[a:a+p+1].copy(); 
+            for j in range(6): w=ss(0,1,(j+1)/6.); c[p-5+j]=c[p-5+j]*(1-w)+(v[a-5+j if a>=5 else a]+d if a>=5 else c[p-5+j])*w
+            X[k]=c
+        X={k:v for k,v in X.items()}; s.X=X; s.nf=p+1; s.per=p/24; s.sp=np.linalg.norm(d)/s.leg/s.per; return s
     def play(s,H,t,root=(0,0,0),yaw=0,travel=True,fps=24,arms=True,lean=0,crouch=0,**kw):
         """t in seconds; returns pose kwargs (so arms can be overridden)"""
         f=np.clip(t*fps,0,s.nf-1.001); i=int(f); a=f-i; g=lambda k:(s.X[k][i]*(1-a)+s.X[k][i+1]*a); k=(H.L['th']+H.L['ca'])/s.leg*.985

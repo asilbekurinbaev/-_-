@@ -1,8 +1,8 @@
 """python music.py out.wav : orchestral cue (own composition, FluidR3 soundfont) + synthesised sound effects, 108 bpm"""
 import sys,os,subprocess,numpy as np,mido,tempfile,soundfile as sf
 from scipy.signal import butter,sosfilt,fftconvolve
-SR=44100; BEAT=60/108; BAR=4*BEAT; NB=25; L=int((NB*BAR+.1)*SR); rs=np.random.RandomState(7)
-DUR={'s10':.5,'s11':.5,'s14':.5,'s15':.5,'s17':.5,'s18':.5,'s19':.5,'s20':.5,'s24':2,'s25':1.5,'s26':2.5}; ST={}; q=0
+SR=44100; BEAT=60/108; BAR=4*BEAT; NB=26; L=int((NB*BAR+.1)*SR); rs=np.random.RandomState(7)
+DUR={'s10':.5,'s11':.5,'s14':.5,'s15':.5,'s17':.5,'s18':.5,'s19':.5,'s20':.5,'s24':2,'s25':2,'s26':3}; ST={}; q=0
 for i in range(1,27): k='s%02d'%i; ST[k]=q*BAR; q+=DUR.get(k,1)
 # ---------------------------------------------------------------- score
 ev={}
@@ -101,5 +101,9 @@ for i in range(16):  # birds
     a=rs.uniform(ST['s24'],ST['s26']-.4); d=.09; t=T(d); f0=rs.uniform(3000,4600)
     for j in range(rs.randint(2,5)): put(a+j*.12,np.sin(2*np.pi*(f0*t+rs.uniform(-6000,6000)*t*t))*np.sin(np.pi*t/d)**2,.035,rs.uniform(-.8,.8))
 w2=np.stack([fftconvolve(fx[:,i],ir[:,i])[:L] for i in(0,1)],1); fx=fx+.10*w2
+if len(sys.argv)>2:   # use a given track (wav) instead of the score: python music.py out.wav track.wav
+    from scipy.signal import resample_poly
+    m,sr=sf.read(sys.argv[2]); m=resample_poly(m,SR,sr,axis=0) if sr!=SR else m; o=int(.085*SR); m=m[o:o+L]; mm=np.zeros((L,2)); mm[:len(m)]=m; fx/=np.abs(fx).max(); g=np.ones(L)*.20; q0,q1=int(4*BAR*SR),int(9*BAR*SR); g[q0:q1]=.30; x=mm+sosfilt(butter(2,45,'high',fs=SR,output='sos'),fx,axis=0)*g[:,None]
+    f=int(.35*SR); x[-f:]*=np.linspace(1,0,f)[:,None]; x*=.80/max(.80,np.abs(x).max()); sf.write(sys.argv[1],x,SR); print('ok track',len(x)/SR); sys.exit()
 # duck music under the big shot and mix
 x=mus*1.05+fx*.62; x=sosfilt(butter(2,28,'high',fs=SR,output='sos'),x,axis=0); x/=np.percentile(np.abs(x),99.7); x=np.tanh(x*.95); f=int(.6*SR); x[-f:]*=np.linspace(1,0,f)[:,None]**1.5; x*=.89/np.abs(x).max(); sf.write(sys.argv[1],x,SR); print('ok',len(x)/SR)

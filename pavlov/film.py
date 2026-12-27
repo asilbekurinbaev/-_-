@@ -6,29 +6,49 @@ FPS=24; BAR=60/108*4; S=bpy.context.scene
 # ---------------------------------------------------------------- cast
 ASIAN={'macrodetails/asian-male-young':.36,'macrodetails/caucasian-male-young':.44,'macrodetails/asian-male-old':.10,'macrodetails/caucasian-male-old':.10,'macrodetails/universal-male-young-averagemuscle-averageweight':.7,'macrodetails/universal-male-young-maxmuscle-averageweight':.3}
 def kam(winter=False,hat=None,**k): 
-    return Human('kam',macro=ASIAN,face={'chin/chin-width-incr':.45,'chin/chin-prominent-incr':.4,'chin/chin-height-incr':.35,'nose/nose-hump-incr':.35,'nose/nose-scale-vert-incr':.3,'head/head-rectangular':.45,'*eyes/#-eye-height2-incr':.5,'cheek/l-cheek-bones-incr':.5,'cheek/r-cheek-bones-incr':.5},mats=uniform('quilt' if winter else 'tunic'),outfit='quilt' if winter else 'tunic',hat=hat or('ushanka' if winter else 'helmet'),skin=(.50,.265,.155),iris=(.075,.03,.012),stubble=.5+.25*winter,dirt=.8,brow=(.012,.008,.006),**k)
-def pavlov(winter=False,**k): return Human('pav',face={'chin/chin-prominent-incr':.4,'nose/nose-scale-horiz-incr':.4,'head/head-rectangular':.35},mats=uniform('tunic'),hat='helmet',iris=(.10,.16,.22),stubble=.4,brow=(.06,.03,.015),hair=(.07,.035,.015),**k)
-VAR=[({'head/head-round':.6,'nose/nose-volume-incr':.5},(.60,.35,.24),(.12,.16,.13),True),({'head/head-rectangular':.6,'chin/chin-height-incr':.5},(.63,.38,.27),(.10,.16,.24),False),({'head/head-triangular':.5,'nose/nose-hump-incr':.6},(.55,.31,.19),(.08,.04,.02),True),({'head/head-oval':.6,'mouth/mouth-scale-horiz-incr':.6},(.64,.40,.29),(.12,.17,.2),False)]
+    return Human('kam',macro=ASIAN,face={'chin/chin-width-incr':.45,'chin/chin-prominent-incr':.4,'chin/chin-height-incr':.35,'nose/nose-hump-incr':.35,'nose/nose-scale-vert-incr':.3,'head/head-rectangular':.45,'*eyes/#-eye-height2-incr':.9,'cheek/l-cheek-bones-incr':.5,'cheek/r-cheek-bones-incr':.5},mats=uniform('quilt' if winter else 'tunic'),outfit='quilt' if winter else 'tunic',hat=hat or('ushanka' if winter else 'helmet'),skin=(.62,.29,.175),iris=(.26,.115,.030),stubble=.16+.1*winter,dirt=.15,brow=(.012,.008,.006),**k)
+def pavlov(winter=False,**k): return Human('pav',face={'chin/chin-prominent-incr':.4,'nose/nose-scale-horiz-incr':.4,'head/head-rectangular':.35},mats=uniform('tunic'),hat='helmet',iris=(.10,.26,.42),stubble=.15,brow=(.06,.03,.015),hair=(.07,.035,.015),**k)
+VAR=[({'head/head-round':.6,'nose/nose-volume-incr':.5},(.60,.35,.24),(.14,.30,.24),True),({'head/head-rectangular':.6,'chin/chin-height-incr':.5},(.63,.38,.27),(.12,.28,.46),False),({'head/head-triangular':.5,'nose/nose-hump-incr':.6},(.55,.31,.19),(.22,.10,.03),True),({'head/head-oval':.6,'mouth/mouth-scale-horiz-incr':.6},(.64,.40,.29),(.12,.30,.42),False)]
 def sold(i,kind='tunic',hat=None,lod=1):
     f,sk,ir,m=VAR[i%4]; return Human('s%d%s'%(i,kind[0]),face=f,mats=uniform(kind),outfit=kind if kind!='german' else 'tunic',hat=hat or {'tunic':'helmet','quilt':'ushanka','german':'stahl'}[kind],skin=sk,iris=ir,mous=m and kind!='german',lod=lod,scale=.97+.02*(i%4),brow=(.05,.028,.015))
 # ---------------------------------------------------------------- looks
 EMB=dict(k='ember',n=170,v=(.5,.25,.55),s=.011,c=(6,2.2,.5),a=1.,box=5.); ASH=dict(k='ash',n=120,v=(.4,.2,-.25),s=.013,c=(.10,.085,.075),a=.8,box=5.); SNOW=dict(k='snow',n=900,v=(.9,-.4,-1.15),s=.016,c=(.75,.82,.95),a=.85,box=7.)
+DEB=dict(n=26,v=(1.6,.5,-1.5),s=.085,box=5.5)
 LOOK=dict(
- dusk=dict(hor=(1.0,.42,.13),zen=(.10,.085,.13),ccol=(.42,.15,.09),cloud=.6,sun=(-.25,-1,.10),scol=(1.5,.62,.18),sp=9,fog=.0085,fcol=(.55,.25,.11),air=[EMB,ASH],sat=1.12),
- night=dict(hor=(.085,.12,.24),zen=(.010,.016,.045),ccol=(.10,.11,.19),cloud=.5,sun=(.35,-1,.42),scol=(.35,.45,.7),sp=20,disc=True,fog=.012,fcol=(.055,.08,.165),air=[ASH],exp=1.25,sat=1.1),
- dawn=dict(hor=(.95,.52,.32),zen=(.16,.20,.34),ccol=(.62,.34,.30),cloud=.55,sun=(.3,-1,.06),scol=(1.3,.65,.35),sp=12,fog=.017,fcol=(.62,.38,.28),air=[ASH]),
- winter=dict(hor=(.62,.70,.85),zen=(.20,.27,.42),ccol=(.50,.56,.68),cloud=.7,fog=.022,fcol=(.50,.57,.70),air=[SNOW],sat=1.02),
- sunrise=dict(hor=(1.25,.70,.40),zen=(.22,.32,.55),ccol=(.95,.55,.45),cloud=.5,sun=(-.12,-1,.09),scol=(1.7,.9,.45),sp=9,disc=True,fog=.013,fcol=(.8,.55,.45),air=[dict(SNOW,n=260,a=.7)]),
- room=dict(hor=(1.1,.55,.25),zen=(.3,.22,.22),ccol=(.6,.3,.2),cloud=.5,fog=.006,fcol=(.5,.28,.14),air=[dict(k='dust',n=130,v=(.05,.03,.03),s=.006,c=(1.1,.75,.4),a=.45,box=2.5)]),
- cellar=dict(hor=(.05,.035,.02),zen=(.02,.015,.01),ccol=(0,0,0),cloud=0,fog=.01,fcol=(.05,.03,.015),air=[dict(k='dust',n=130,v=(.03,.02,.02),s=.005,c=(1.,.6,.25),a=.4,box=2.5)],exp=1.1),
- garden=dict(hor=(.80,.66,.50),zen=(.13,.33,.70),ccol=(1.15,.85,.65),cloud=.5,sun=(-.35,-1,.16),scol=(1.5,.95,.5),sp=8,disc=True,fog=.007,fcol=(.70,.62,.50),air=[dict(k='petal',n=60,v=(.35,-.1,-.3),s=.012,c=(1.,.72,.70),a=.8,box=4)],sat=1.12))
+ dusk=dict(skyh=.45,hor=(1.35,.50,.15),zen=(.10,.045,.060),ccol=(.42,.17,.07),cloud=.45,sun=(.30,1,.13),scol=(1.7,.80,.28),sp=8,fog=.0095,fcol=(.55,.235,.11),air=[EMB,ASH],deb=DEB,sat=1.15,exp=1.0),
+ red=dict(skyh=.36,hor=(1.40,.42,.12),zen=(.34,.016,.050),ccol=(.62,.10,.08),cloud=.4,sun=(.30,1,.12),scol=(1.7,.65,.2),sp=8,fog=.0095,fcol=(.55,.165,.095),air=[EMB,ASH],deb=DEB,sat=1.15,exp=1.0),
+ night=dict(hor=(.42,.20,.52),zen=(.030,.030,.13),ccol=(.20,.12,.34),cloud=.45,sun=(.34,1,.42),scol=(.55,.5,1.),sp=20,disc=True,fog=.012,fcol=(.17,.105,.30),air=[ASH],exp=1.35,sat=1.2),
+ dawn=dict(hor=(1.30,.55,.30),zen=(.17,.085,.26),ccol=(.75,.28,.30),cloud=.45,sun=(.30,1,.12),scol=(1.7,.8,.35),sp=9,fog=.0095,fcol=(.66,.28,.24),air=[ASH],deb=dict(DEB,n=14),sat=1.18,exp=1.1),
+ winter=dict(hor=(.80,.78,1.05),zen=(.10,.14,.40),ccol=(.50,.50,.78),cloud=.6,fog=.020,fcol=(.48,.50,.80),air=[SNOW],deb=dict(DEB,n=14),sat=1.15,exp=1.08),
+ sunrise=dict(hor=(1.55,.80,.34),zen=(.16,.18,.46),ccol=(1.05,.50,.40),cloud=.45,sun=(.06,1,.13),scol=(2.0,1.05,.42),sp=8,disc=True,fog=.012,fcol=(.95,.55,.40),air=[dict(SNOW,n=260,a=.7)],sat=1.18,exp=1.08),
+ room=dict(hor=(1.4,.62,.20),zen=(.35,.12,.12),ccol=(.7,.3,.2),cloud=.4,fog=.006,fcol=(.6,.30,.12),air=[dict(k='dust',n=130,v=(.05,.03,.03),s=.006,c=(1.1,.75,.4),a=.45,box=2.5)],sat=1.18,exp=1.2),
+ cellar=dict(hor=(.05,.035,.05),zen=(.02,.015,.03),ccol=(0,0,0),cloud=0,fog=.01,fcol=(.05,.03,.05),air=[dict(k='dust',n=130,v=(.03,.02,.02),s=.005,c=(1.,.6,.25),a=.4,box=2.5)],exp=1.3,sat=1.18),
+ garden=dict(hor=(1.05,.85,.55),zen=(.10,.36,.80),ccol=(1.25,.95,.70),cloud=.45,sun=(.45,1,.22),scol=(1.7,1.1,.5),sp=8,disc=True,fog=.007,fcol=(.75,.68,.50),air=[dict(k='petal',n=60,v=(.35,-.1,-.3),s=.012,c=(1.,.72,.70),a=.8,box=4)],sat=1.18,exp=1.1))
+RIM=dict(dusk=((1,.80,.42),3.2),red=((1,.74,.42),3.4),night=((.62,.70,1),1.7),dawn=((1,.76,.50),2.8),winter=((.85,.92,1),1.8),sunrise=((1,.80,.50),2.8),room=((1,.74,.38),1.9),cellar=((1,.62,.28),1.0),garden=((1,.88,.58),2.2)); RDIR=dict(dusk=(.5,.62,.56),red=(.6,.6,.5),night=(.55,.65,.5),dawn=(.5,.65,.56),room=(.5,.75,.42),cellar=(-.3,.8,.5))
+NORIM=('ground','hw','rw','cw','cfl','floor','ruinm','rb','hd','hg','trim','clay','roof','leaf','blossom','grass','mount','trunk','lampg','sky','eye','teeth')
 def light(k,key=1.,az=0):
-    if k=='dusk': world((.34,.25,.27),.55); sun((72,0,155+az),5.5*key,(1,.50,.20)); sun((58,0,-38+az),2.3*key,(1,.72,.50),.3)
-    if k=='night': world((.16,.24,.48),.42); sun((55,0,160+az),3.0*key,(.45,.62,1)); sun((60,0,-40+az),.9*key,(.45,.58,1),.4)
-    if k=='dawn': world((.40,.36,.42),.6); sun((78,0,160+az),5*key,(1,.62,.36)); sun((55,0,-40+az),2.*key,(1,.80,.66),.4)
-    if k=='winter': world((.58,.66,.80),.75); sun((50,0,-35+az),2.4*key,(.95,.97,1),.5); sun((70,0,160+az),2.2*key,(.75,.85,1),.3)
-    if k=='sunrise': world((.50,.50,.62),.6); sun((76,0,175+az),6*key,(1,.66,.38)); sun((55,0,-35+az),2.1*key,(1,.84,.72),.4)
-    if k=='garden': world((.55,.62,.80),.5); sun((70,0,150+az),6.*key,(1,.70,.40)); sun((56,0,-32+az),2.6*key,(1,.84,.66),.35)
+    if k in('dusk','red'): world((.42,.27,.24),.62); sun((68,0,155+az),7.0*key,(1,.60,.24)); sun((56,0,-38+az),2.9*key,(1,.74,.48),.12)
+    if k=='night': world((.24,.20,.58),.55); sun((55,0,160+az),4.2*key,(.55,.60,1)); sun((58,0,-40+az),1.5*key,(.62,.56,1),.15)
+    if k=='dawn': world((.46,.34,.46),.62); sun((74,0,160+az),6*key,(1,.62,.34)); sun((55,0,-40+az),2.5*key,(1,.78,.60),.15)
+    if k=='winter': world((.52,.58,.90),.75); sun((50,0,-35+az),2.8*key,(.95,.95,1),.15); sun((70,0,160+az),3.*key,(.75,.82,1),.2)
+    if k=='sunrise': world((.50,.44,.70),.6); sun((74,0,175+az),7*key,(1,.66,.32)); sun((55,0,-35+az),2.6*key,(1,.84,.66),.15)
+    if k=='garden': world((.55,.62,.88),.55); sun((66,0,150+az),7.*key,(1,.76,.42)); sun((54,0,-32+az),4.6*key,(1,.90,.76),.12)
+def toonify(look):
+    """clean cartoon shading: no surface noise, soft colour fields and a bright painted rim on people and props"""
+    col,es=RIM[look]; dr=n(RDIR.get(look,(.4,.65,.6)))
+    for m in bpy.data.materials:
+        if not m.use_nodes: continue
+        N=m.node_tree.nodes; L=m.node_tree.links; b=next((x for x in N if x.type=='BSDF_PRINCIPLED'),None)
+        if b is None or 'rimmed' in m: continue
+        m['rimmed']=1; quilted=m.name.startswith('quilt!')
+        if not quilted: [L.remove(q) for q in list(b.inputs['Normal'].links)]
+        for x in N:
+            if x.type=='TEX_NOISE': x.inputs['Detail'].default_value=min(x.inputs['Detail'].default_value,.6)
+        if m.name.startswith(NORIM) or b.inputs['Emission Strength'].default_value>0 and b.inputs['Emission Color'].default_value[0]<.999: continue
+        lw=N.new('ShaderNodeLayerWeight'); lw.inputs[0].default_value=.5; r=N.new('ShaderNodeMapRange'); r.interpolation_type='SMOOTHSTEP'; r.inputs[1].default_value=.60; r.inputs[2].default_value=.80; L.new(lw.outputs['Facing'],r.inputs[0])
+        g=N.new('ShaderNodeNewGeometry'); d=N.new('ShaderNodeVectorMath'); d.operation='DOT_PRODUCT'; d.inputs[1].default_value=dr; L.new(g.outputs['Normal'],d.inputs[0]); r2=N.new('ShaderNodeMapRange'); r2.interpolation_type='SMOOTHSTEP'; r2.inputs[1].default_value=.02; r2.inputs[2].default_value=.40; L.new(d.outputs['Value'],r2.inputs[0])
+        mu=N.new('ShaderNodeMath'); mu.operation='MULTIPLY'; L.new(r.outputs[0],mu.inputs[0]); L.new(r2.outputs[0],mu.inputs[1]); mb=N.new('ShaderNodeMath'); mb.operation='MULTIPLY'; mb.inputs[1].default_value=es*(1.5 if m.name.startswith('skin') else .06 if m.name.startswith(('panzer','sack','crate','wrap','wood','fur','mine')) else .25 if b.inputs['Metallic'].default_value>.4 else 1); L.new(mu.outputs[0],mb.inputs[0]); L.new(mb.outputs[0],b.inputs['Emission Strength']); b.inputs['Emission Color'].default_value=(*col,1)
+        if m.name.startswith('skin'): L.new(b.inputs['Base Color'].links[0].from_socket,b.inputs['Emission Color'])
 # ---------------------------------------------------------------- fx (sprites resolved in post)
 FX=[]
 def smoke(p,t,seed=0,n_=14,rise=9,wind=(2.5,.6),s0=.7,s1=3.2,life=7.,c=(.10,.08,.075),a=.55):
@@ -80,7 +100,7 @@ def cam(p,t,fov=38,shake=0.,tt=0,roll=0):
     p=p+q(1)*shake*.35+idle; t=t+q(4)*shake; CAM.location=p; CAM.matrix_world=Matrix.Translation(p)@((Vector(t)-Vector(p)).to_track_quat('-Z','Y').to_matrix().to_4x4())@Matrix.Rotation(radians(roll),4,'Z'); CAM.data.lens=18/np.tan(radians(fov/2))
 E=lambda u: u*u*(3-2*u)
 lerp=lambda a,b,u: np.array(a,float)+(np.array(b,float)-np.array(a,float))*u
-GRIM={'downL':.7,'downR':.7,'slitL':.18,'slitR':.18}; FIERCE={'downL':1,'downR':1,'grit':.7,'slitL':.35,'slitR':.35}
+GRIM={'downL':.35,'downR':.35,'wideL':.7,'wideR':.7}; FIERCE={'downL':.75,'downR':.75,'grit':.7,'wideL':.3,'wideR':.3}
 def blink(t,at=(1.1,)): 
     k=max([max(0,1-abs(t-a)/.09) for a in at]); return {'blinkL':k,'blinkR':k} if k>0 else {}
 def breathe(t,s=1.): return sin(t*2.1)*.9*s
@@ -99,7 +119,7 @@ HS=[0]
 _house=house
 def house(*a,**k): HS[0]=1; return _house(*a,**k)
 gz=gzz
-def fill(p,e=16,c=(1,.74,.52)): return flame_glow(p,e,c,.5)
+def fill(p,e=22,c=(1,.80,.70)): return flame_glow(p,e,c,.5)
 def square(winter=False,seed=1,nr=1100,ruins=True):
     ground((.17,.115,.07) if not winter else (.15,.12,.10),amp=.45,seed=seed,craters=[(6,-9,2.2),(-8,-14,2.8),(3,-22,2.4),(-3,-6.5,1.4)],snow=.93 if winter else 0,mound=1.1*HS[0])
     rubble(nr,(-20,20,-26,-.6),seed,(.06,.55),snow=.9 if winter else 0,pile=None)
@@ -119,7 +139,7 @@ def bigsmoke(t,L,c=(.075,.055,.055),a=.6):
 def s01():
     house(); square(); light('dusk'); flame_glow((-6,-1.5,5),900); L=flame_glow((5,-2,2),700); D=1
     def f(t,u):
-        cam(lerp((-4,-50,1.5),(-1.0,-43,2.2),E(u)),lerp((0,0,9.6),(0,0,8.6),u),60,.05,t); fires(t,[(-6.2,-.6,4.6,1.),(5,-.6,1.5,.9),(9.4,-.5,8.3,.8),(-12,-8,.2,.5)]); bigsmoke(t,[(-14,14,8,1.),(13,12,11,1.1),(34,40,14,1.6)]); tracers(t,1,7,[(-40,-30),(-10,-4),(1,3)],[(-6,14),(-1,0),(3,12)]); boom((-10,-11,0),t,.55,1.1,1); boom((11,5,13.5),t,1.35,1.3,2)
+        cam(lerp((-4,-41,1.5),(-1.0,-33,2.0),E(u)),lerp((0,0,9.6),(0,0,8.6),u),58,.05,t); fires(t,[(-6.2,-.6,4.6,1.),(5,-.6,1.5,.9),(9.4,-.5,8.3,.8),(-12,-8,.2,.5)]); bigsmoke(t,[(-14,14,8,1.),(13,12,11,1.1),(34,40,14,1.6)]); tracers(t,1,7,[(-40,-30),(-10,-4),(1,3)],[(-6,14),(-1,0),(3,12)]); boom((-10,-11,0),t,.55,1.1,1); boom((11,5,13.5),t,1.35,1.3,2)
     return 1,'dusk',f
 @shot
 def s02():
@@ -147,11 +167,11 @@ def s03():
     return 1,'dusk',f
 @shot
 def s04():
-    house(); square(ruins=False); light('dusk',.9); K=kam(); G0=gz(0,-15)-.02; fill((.7,-16.7,1.55),20)
+    square(seed=2,nr=300); light('red',.9); K=kam(); G0=gz(0,-15)-.02; fill((.7,-16.7,1.55),20)
     def f(t,u):
         K.pose(root=(0,-15,G0),yaw=-4,chest=(-4,-2+breathe(t)*.5,0),head=(4*(1-u),4-3*E(u),2),expr={**GRIM,**blink(t,(.75,))},gaze=(0,-2))
-        cam(lerp((.30,-17.15,1.50),(.12,-16.62,1.545),E(u)),(0.0,-15,1.565),31,.006,t); fires(t,[(-4.2,-.6,4.6,1.2),(3.4,-.6,2.5,1.)]); bigsmoke(t,[(-8,14,8,1.),(9,12,10,1.1)]); boom((3.2,-6,0),t,.9,.8,9)
-    return 1,'dusk',f
+        cam(lerp((.30,-17.15,1.50),(.12,-16.62,1.545),E(u)),(0.0,-15,1.565),31,.006,t); fires(t,[(-3.6,-8,.3,.8),(5.4,-4,.3,1.)]); bigsmoke(t,[(-8,14,8,1.),(9,12,10,1.1)]); boom((3.0,-5,0),t,.9,1.0,9)
+    return 1,'red',f
 @shot
 def s05():
     house(glow=False); square(seed=5); light('night',1.5); flame_glow((6,-16,4),1100,(1,.5,.2),.8); P=[pavlov(),sold(1),sold(2),sold(3)]; W=[ppsh(),mosin(),ppsh(),mosin()]; C=Clip('16_35'); q=[(.75,1.6,0),(-1.2,.3,.35),(-.15,-.9,.75),(1.15,-2.3,.15)]
@@ -218,11 +238,11 @@ def s08():
     return 1,'night',f
 @shot
 def s09():
-    house(); square(ruins=False); light('dusk'); K=kam(); W=ptrd(); G0=gz(0,-15)-.02; fill((.9,-17.6,1.7),38)
+    square(seed=2,nr=500); light('red'); K=kam(); W=ptrd(); G0=gz(0,-15)-.02; fill((.9,-17.6,1.7),38)
     def f(t,u):
         stand(K,W,root=(0,-15,G0),yaw=lerp(-38,-10,E(np.clip(t/1.1,0,1))),chest=(0,-2+breathe(t)*.4,0),head=(lerp(-34,-2,E(np.clip(t/1.0,0,1))),2,0),lf=dict(p=(.15,-.03,.075)),rf=dict(p=(-.15,.05,.075)),expr={'downL':.3,'downR':.3,'smile':.45*ss(1.,1.6,t),**blink(t,(.45,))},gaze=(0,0)); 
-        cam(lerp((.55,-17.9,1.32),(.30,-17.35,1.42),E(u)),(.02,-15,1.42),38,.008,t); fires(t,[(-5.2,-.6,4.6,1.2),(4.6,-.6,1.5,1.),(-3.2,-9,.2,.4)]); bigsmoke(t,[(-10,14,8,1.),(12,12,10,1.1)])
-    return 1,'dusk',f
+        cam(lerp((.55,-17.9,1.32),(.30,-17.35,1.42),E(u)),(.02,-15,1.42),38,.008,t); fires(t,[(-3.6,-8,.3,.8),(4.6,-5,.3,.9)]); bigsmoke(t,[(-10,14,8,1.),(12,12,10,1.1)])
+    return 1,'red',f
 @shot
 def s10():
     square(seed=6,nr=0); wire(-5,5,0.,3); wire(-6,6,2.6,5); rubble(140,(-5,5,-2,6),6,(.05,.35)); light('dusk'); g=[flat('mine',(.12,.13,.075),.5,.3,bump=(60,.2)),flat('minet',(.05,.05,.045),.4,.6)]; ms=[]
@@ -285,7 +305,7 @@ def s15():
     return .5,'dawn',f
 @shot
 def s16():
-    square(seed=12,nr=350); light('dusk'); T=tanks(3); P=[(1.6,3.,.7),(-5.0,10,.2),(6.4,14,-.4)]; L=[]
+    square(seed=12,nr=350); light('red'); T=tanks(3); P=[(1.6,3.,.7),(-5.0,10,.2),(6.4,14,-.4)]; L=[]
     for i,(h,tu) in enumerate(T): x,y,a=P[i]; h.location=(x,y,gz(x,y)-.05); h.rotation_euler=(radians(2),radians(2.5*(i-1)),a); tu.rotation_euler=(radians(3),0,.5-i*.5); L.append(flame_glow((x,y-1.2,3.4),900))
     [m.node_tree.nodes['Principled BSDF'].inputs.__getitem__('Roughness').__setattr__('default_value',.9) for m in [human._m['panzer']]]
     G=[sold(i,'german',lod=0) for i in range(3)]; C=Clip('16_35'); gp=[(-2.1,2.6,.1),(-3.6,5.,.6),(4.6,7.,.9)]
@@ -294,7 +314,7 @@ def s16():
         for i,l in enumerate(L): l.data.energy=900*(1+.2*sin(t*13+i*2))
         fires(t,[(P[0][0],P[0][1]+.3,2.3,1.),(P[0][0]+.4,P[0][1]+2,1.7,.8),(P[1][0],P[1][1],2.2,1.1),(P[2][0],P[2][1],2.2,1.1)]); bigsmoke(t,[(-14,40,3,1.),(13,44,3,1.1)]); boom((-6.5,16,0),t,.7,1.4,31)
         cam(lerp((-2.2,-9.6,1.0),(-1.4,-9.2,1.7),E(u)),lerp((1.2,4,2.2),(1.25,4,2.5),u),50,.02,t)
-    return 1,'dusk',f
+    return 1,'red',f
 @shot
 def s17():
     room(wx=0,ww=1.35,sill=.95,wh=1.5); sandbags((0,.0,.95),3,2,0,2); light('dusk',1.,25); L=flame_glow((-.05,-.9,1.6),0,(1,.7,.35),.3); key(50); P=pavlov(); W=ppsh(); square(ruins=False,seed=12,nr=60)
@@ -412,16 +432,16 @@ def s25():
     garden(); light('garden',.95); O=oldkam()
     def f(t,u):
         s=E(np.clip((t-1.5)/.6,0,1)); O.pose(root=(0,.35,.03),yaw=-6,chest=(0,1+breathe(t)*.4,0),head=(lerp(16,0,E(np.clip(t/1.2,0,1))),1,0),expr={'smile':.35+.45*s,'innerL':.35,'innerR':.35,'slitL':.15+.2*s,'slitR':.15+.2*s,**blink(t,(.6,2.2))},gaze=(0,0)); cam(lerp((.42,-2.25,1.42),(.18,-1.78,1.475),E(u)),lerp((.0,.35,1.36),(0,.35,1.42),u),36,.003,t)
-    return 1.5,'garden',f
+    return 2,'garden',f
 @shot
 def s26():
-    house(True,glow=False,seed=3); square(True,seed=5); light('sunrise'); K=kam(True); W=ptrd(); C=Clip('35_01')
+    house(True,glow=False,seed=3); square(True,seed=5); light('sunrise'); K=kam(True); W=ptrd(); C=Clip('35_01').loop(); SPD=C.sp*(K.L['th']+K.L['ca'])*.985*.92
     def f(t,u):
-        k=C.play(K,min(t*.88+.15,C.nf/24-.05),travel=False,root=(0,-9-t*1.15,gz(0,-9-t*1.15)-.02),yaw=0,arms=False,head=(0,2,0)); aim(K,W,(.10,.93,.36),(-.20,-.36,1.27),.02,rpole=(-1,0,-1),lpole=(.6,0,-1),expr={**GRIM,**blink(t,(1.2,3.))},**k)
-        cam(lerp((.2,-15.6,.75),(.0,-18.6,1.0),E(u)),lerp((0,-9,1.35),(0,-11.5,1.75),E(u)),44,.008,t); bigsmoke(t,[(-16,18,8,1.),(17,22,11,1.1)],(.42,.33,.33),.35)
-    return 2.5,'sunrise',f
+        k=C.play(K,(t*.92)%C.per,travel=False,root=(19.5,-3-t*SPD,gz(19.5,-3-t*SPD)-.02),yaw=0,arms=False,head=(0,2,0)); aim(K,W,(.10,.93,.36),(-.20,-.36,1.27),.02,rpole=(-1,0,-1),lpole=(.6,0,-1),expr={**GRIM,**blink(t,(1.2,3.))},**k)
+        cam((19.9-.2*u,-9.2-t*SPD*.58,.72+.2*u),(19.35,-3-t*SPD,1.45+.12*u),46,.008,t); bigsmoke(t,[(-16,18,8,1.),(17,22,11,1.1)],(.42,.33,.33),.35)
+    return 3,'sunrise',f
 ORDER=['s%02d'%i for i in range(1,27)]
-DUR={'s10':.5,'s11':.5,'s14':.5,'s15':.5,'s17':.5,'s18':.5,'s19':.5,'s20':.5,'s24':2,'s25':1.5,'s26':2.5}
+DUR={'s10':.5,'s11':.5,'s14':.5,'s15':.5,'s17':.5,'s18':.5,'s19':.5,'s20':.5,'s24':2,'s25':2,'s26':3}
 def timeline():
     b=0; T={}
     for k in ORDER: d=DUR.get(k,1); a,z=round(b*BAR*FPS),round((b+d)*BAR*FPS); T[k]=(a,z-a); b+=d
@@ -445,7 +465,7 @@ if __name__=='__main__':
     for k in (ORDER if names=='all' else names.split(',')):
         a,N=T[k]; fr=[int(float(x)*(N-1)) for x in mode[2:].split('/')] if mode.startswith('f=') else range(0,N,int(mode)); fr=[i for i in fr if mode.startswith('f=') or not os.path.exists(f'{out}/exr/{k}_{i:03d}.json')]
         if not fr: continue
-        t0=time.time(); reset(); d,look,f=SHOTS[k](); assert abs(d-DUR.get(k,1))<1e-6,k; t1=time.time()
+        t0=time.time(); reset(); d,look,f=SHOTS[k](); toonify(look); assert abs(d-DUR.get(k,1))<1e-6,k; t1=time.time()
         for i in fr:
             FX.clear(); t=i/FPS; f(t,i/max(1,N-1)); bpy.context.view_layer.update(); p=f'{out}/exr/{k}_{i:03d}'; S.render.filepath=p+'.exr'; bpy.ops.render.render(write_still=True)
             json.dump(dict(cam=[list(q) for q in CAM.matrix_world],f=CAM.data.lens/36*1280,fx=[{a:(b if not isinstance(b,(np.floating,np.integer)) else float(b)) for a,b in s.items()} for s in FX],style=LOOK[look],t=t+a/FPS),open(p+'.json','w'),default=float)

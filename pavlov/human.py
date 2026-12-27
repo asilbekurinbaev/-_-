@@ -69,9 +69,9 @@ EXPR={'blinkL':'eye-left-closure','blinkR':'eye-right-closure','wideL':'eye-left
 
 class Human:
     """parts: body skin, clothes (all skinned), rigid head/hand gear."""
-    def __init__(s,name,face={},macro=None,scale=1.,head=1.27,mats=None,outfit='tunic',hat='helmet',skin=(.62,.36,.24),brow=(.05,.03,.02),iris=(.10,.05,.02),stubble=.35,dirt=.5,hair=(.03,.02,.015),old=False,mous=False,cols=None,lod=1,belt=True,star=True):
+    def __init__(s,name,face={},macro=None,scale=1.,head=1.27,mats=None,outfit='tunic',hat='helmet',skin=(.62,.36,.24),brow=(.05,.03,.02),iris=(.10,.05,.02),stubble=.18,dirt=.12,hair=(.03,.02,.015),old=False,mous=False,cols=None,lod=1,belt=True,star=True):
         c=_load(); s.name=name; s.stars=star; s.isold=old; s.names=c['names']; s.ix={b:i for i,b in enumerate(s.names)}
-        face={**{'torso/measure-shoulder-dist-decr':.55,'torso/torso-vshape-decr':.0,'*eyes/#-eye-scale-incr':.45},**face}; macro=macro or {'macrodetails/caucasian-male-young':1,'macrodetails/universal-male-young-averagemuscle-averageweight':1}
+        face={**{'torso/measure-shoulder-dist-decr':.55,'torso/torso-vshape-decr':.0,'*eyes/#-eye-scale-incr':1.0,'neck/measure-neck-height-incr':.45},**face}; macro=macro or {'macrodetails/caucasian-male-young':1,'macrodetails/universal-male-young-averagemuscle-averageweight':1}
         V=c['V'].copy()
         for t,w in macro.items(): V+=target(t)*w
         for t,w in face.items():
@@ -111,7 +111,8 @@ class Human:
         for _ in range(9):
             p=rs.uniform([-1.1,-.6,-1.9],[1.1,.8,.9]); base=mix(base,np.array([.09,.06,.045]),np.exp(-(((rel-p)/rs.uniform(.12,.4,3))**2).sum(1))*dirt)
         scalp=np.maximum(ss(.80,.95,rel[:,2]+.10*np.cos(rel[:,0]*2.2)*0), ss(.95,1.35,rel[:,1])*ss(-1.35,-.95,rel[:,2])); ear=ss(1.18,1.32,np.abs(rel[:,0]))*ss(.45,.2,rel[:,2])
-        s.hairmask=scalp
+        scalp=np.maximum(scalp,ss(.52,.66,rel[:,1])*ss(-.22,-.10,rel[:,2])*ss(.9,1.05,np.abs(rel[:,0]))); s.hairmask=scalp
+        sat=base.mean(1,keepdims=True); base=np.clip(sat+(base-sat)*1.22,0,1)*1.06
         base=mix(base,hair,np.clip(scalp*(1-ear),0,1)*(.0 if outfit=='woman' else .92))
         s.add('skin',keepv,c['F'],V,mats['skin'],W,subs=lod,cols=base)
         s.rel=rel
@@ -134,15 +135,16 @@ class Human:
         zw=zp+.07*scale; s.zw=zw; nz=J['neck_01'][2]
         k=scale
         # noise for folds
-        fold=np.sin(V[:,2]*95/k+4*np.sin(V[:,0]*22+V[:,1]*17))*.5+np.sin(V[:,2]*61/k+V[:,0]*40)*.5
+        fold=np.zeros(len(V))   # smooth cartoon cloth
         thick={'tunic':(.017,.012),'quilt':(.034,.024),'suit':(.018,.012),'coat':(.026,.018),'woman':(.03,.018)}[outfit]
-        up=tset&((arm>.35)|(z>zw-.05*k)); a=arm.clip(0,1)
+        up=tset&((arm>.35)|(z>zw-(.05 if outfit!='suit' else .175)*k)); a=arm.clip(0,1)
         # distance down the arm (0 shoulder .. 1 wrist)
         def along(v,sd):
             A,B=J['lowerarm_'+sd],J['hand_'+sd]; return ((v-A)@(B-A))/((B-A)@(B-A))
         fl=np.where(V[:,0]>0,along(V,'l'),along(V,'r')); up&=~((arm>.5)&(fl>1.0))
         off=thick[0]*(1-a)+thick[1]*a; off=off+.004*fold*(1-ss(.8,1,fl)*a)-ss(.93,1.02,fl)*a*.009
         # neck -> collar; belly blouse over the belt
+        off=off+(1-a)*.016*ss(zw+.05*k,zw-.17*k,z)*(outfit=='suit')
         off=off*(1-ss(nz-.015*k,nz+.05*k,z)*(1-a)*.55); off+=(1-a)*.012*np.exp(-((z-zw-.055*k)/.035/k)**2)*(outfit in('tunic','quilt'))
         ncut=nz+(.05 if outfit in('tunic','quilt','coat','woman') else .02)*k
         up&=~((a<.3)&(z>ncut))
@@ -151,17 +153,17 @@ class Human:
         # skirt of the tunic / coat
         zb={'tunic':zt-.16*k,'quilt':zt-.13*k,'suit':zt-.10*k,'coat':zk-.02*k,'woman':zk-.25*k}[outfit]
         sk=sset&(z<zw+.03*k)&(z>zb); flare=np.clip((zw-z)/(zw-zb),0,1); d=V-np.array([0,V[SK,1].mean(),0]); d[:,2]=0; d/=np.linalg.norm(d,axis=1,keepdims=True)+1e-9
-        th=np.arctan2(d[:,1],d[:,0]); s._sk=1; s.add('skirt',sk,c['F'],V+d*((thick[0]+.006+flare*(.035 if outfit!='woman' else .06)*(1+.35*np.sin(th*9)))*k)[:,None],mats['bottomcoat'] if outfit=='woman' else mats['top'],W,subs=lod,solid=.008); s.quiltq(s.parts[-1],None)
+        th=np.arctan2(d[:,1],d[:,0]); s._sk=1; outfit=='suit' or s.add('skirt',sk,c['F'],V+d*((thick[0]+(.006 if outfit!='suit' else +.016)+flare*(.035 if outfit!='woman' else .06)*(1+.35*np.sin(th*9)))*k)[:,None],mats['bottomcoat'] if outfit=='woman' else mats['top'],W,subs=lod,solid=.008); s.quiltq(s.parts[-1],None)
         # trousers (breeches) and boots
         bt=zk-.07*k; hipside=ss(zk,zk+.17*k,z)*ss(zt+.05*k,zt-.08*k,z); outx=np.clip(N[:,0]*np.sign(V[:,0]),0,1)
-        tr=tset&(arm<.3)&(z<zw+.02*k)&(z>(bt-.13*k if outfit!='suit' else za+.0*k))
+        tr=tset&(arm<.3)&(z<zw+(.02 if outfit!='suit' else -.10)*k)&(z>(bt-.13*k if outfit!='suit' else za+.0*k))
         po=.012+.004*fold-.008*ss(bt+.02*k,bt-.03*k,z)*(outfit!='suit')+(hipside*(.008+.012*outx) if outfit not in('suit','woman') else .012+.02*ss(zk,za,z)); s.add('pants',tr,c['F'],V+N*(po*k)[:,None],mats['pants'],W,subs=lod)
         bo=tset&(arm<.3)&(z<(bt if outfit!='suit' else za+.05*k)); V2=V+N*((.013+.016*ss(bt-.05*k,bt,z)+.004*np.sin(z*130/k)*ss(za,za+.05,z)*ss(bt,bt-.1*k,z))*k)[:,None]; V2[:,2]=np.maximum(V2[:,2],-.012)
         s.add('boots',bo,c['F'],V2,mats['boots'],W,subs=lod)
         if belt and outfit in('tunic','quilt','coat'): s.belt(mats,thick[0],k)
         if outfit in('tunic','quilt'): s.straps(mats,V,N,thick[0],k,outfit)
         if hat: s.hat(hat,mats,rel,es,mid,V,G)
-        if outfit!='woman' and hat in(None,'doppa'): s.hair(mats,hair,V,G,c['F'],N,rel,es,1 if hat is None else .45)
+        if outfit!='woman' and hat!='scarf': s.hair(mats,hair,V,G,c['F'],N,rel,es,1 if hat is None else .45 if hat=='doppa' else .05)
         s.rest_fk()
         for o in s.objs(): rest(o.data)
     def add(s,nm,mask,F,V,mat,W,subs=1,cols=None,solid=0):
@@ -236,7 +238,7 @@ class Human:
     def brows(s,col,rel,eL,eR,es,V,G,mats,old):
         m=flat(s.name+'brow',col,.9)
         for e,sg in((eL,1),(eR,-1)):
-            s.strip('brow',[(e[0]+sg*es*(-.27+.70*t),e[2]+es*(.245+.045*sin(pi*min(t*.8,1))),es*(.16*(1-t)**.35+.06),es*.125) for t in np.linspace(0,1,14)],V,G,m)
+            s.strip('brow',[(e[0]+sg*es*(-.27+.70*t),e[2]+es*(.33+.06*sin(pi*min(t*.8,1))),es*(.13*(1-t*t)+.045),es*.20) for t in np.linspace(0,1,14)],V,G,m)
     def moust(s,col,rel,mid,es,V,G,mats):
         m=flat(s.name+'mous',col,.9)
         s.strip('mous',[(mid[0]+es*x,mid[2]-es*(.99+.22*abs(x)**1.5),es*(.30 if s.isold else .2)*(1-.75*abs(x)/.5)+.001,es*(.17 if s.isold else .13)) for x in np.linspace(-.46,.46,11)],V,G,m)
@@ -400,9 +402,9 @@ def eye_mat(iris):
     b.inputs['Roughness'].default_value=.08; _m[k]=m; return m
 
 def uniform(kind):
-    f=flat; base=dict(skin=f('skin',(1,1,1),.55,colattr=True,bump=(260,.05)),dark=f('dark',(.015,.01,.01),.8),teeth=f('teeth',(.65,.6,.5),.4),leather=f('leather',(.10,.045,.018),.5,bump=(120,.15)),brass=f('brass',(.75,.5,.18),.3,.9),canvas=f('canvas',(.30,.25,.13),.9,bump=(300,.2)),red=f('red',(.65,.02,.015),.35),boots=f('boots',(.022,.018,.016),.42,bump=(60,.12)),tab=f('tab',(.45,.04,.03),.7),fur=f('fur',(.17,.12,.085),1.,bump=(150,1.)),scarf=f('scarf',(.30,.20,.15),.9,bump=(90,.2)),doppa=doppa())
-    cloth=dict(tunic=((.235,.215,.085),(.20,.185,.08),(.10,.125,.055)),quilt=((.21,.19,.095),(.17,.155,.08),(.10,.125,.055)),german=((.115,.135,.125),(.10,.112,.108),(.075,.085,.08)),coat=((.13,.10,.075),(.06,.055,.055),(.1,.1,.1)),woman=((.09,.10,.15),(.05,.05,.06),(.1,.1,.1)),suit=((.045,.055,.085),(.04,.045,.065),(.1,.1,.1)))[kind]
-    base['top']=f(kind+'top',cloth[0],.92,bump=(240,.12),var=(9,.18),fold=.55) if kind!='quilt' else quilt(cloth[0]); base['pants']=f(kind+'pants',cloth[1],.92,bump=(220,.12),var=(9,.18),fold=.5); base['helmet']=f(kind+'helmet',cloth[2],.48,.1,bump=(90,.1),var=(14,.2)); 
+    f=flat; base=dict(skin=f('skin',(1,1,1),.55,colattr=True,bump=(260,.05)),dark=f('dark',(.015,.01,.01),.8),teeth=f('teeth',(.65,.6,.5),.4),leather=f('leather',(.10,.045,.018),.5,bump=(120,.15)),brass=f('brass',(.75,.5,.18),.3,.9),canvas=f('canvas',(.46,.36,.16),.9,bump=(300,.2)),red=f('red',(.65,.02,.015),.35),boots=f('boots',(.022,.018,.016),.42,bump=(60,.12)),tab=f('tab',(.45,.04,.03),.7),fur=f('fur',(.075,.088,.045),1.,bump=(150,1.)),scarf=f('scarf',(.30,.20,.15),.9,bump=(90,.2)),doppa=doppa())
+    cloth=dict(tunic=((.105,.145,.034),(.078,.110,.030),(.040,.078,.018)),quilt=((.130,.140,.045),(.085,.105,.032),(.040,.078,.018)),german=((.085,.115,.130),(.070,.090,.105),(.045,.060,.070)),coat=((.13,.10,.075),(.06,.055,.055),(.1,.1,.1)),woman=((.09,.10,.15),(.05,.05,.06),(.1,.1,.1)),suit=((.028,.055,.150),(.022,.040,.100),(.1,.1,.1)))[kind]
+    base['top']=f(kind+'top',cloth[0],.92,var=(3,.06)) if kind!='quilt' else quilt(cloth[0]); base['pants']=f(kind+'pants',cloth[1],.92,var=(3,.06)); base['helmet']=f(kind+'helmet',cloth[2],.34,.0,spec=.6); 
     if kind=='german': base['tab']=f('gtab',(.03,.05,.04),.8); base['canvas']=f('gstrap',(.03,.028,.025),.6)
     base['bottomcoat']=f(kind+'sk',cloth[1],.92,var=(9,.2)); return base
 def quilt(c):
