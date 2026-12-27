@@ -460,7 +460,7 @@ def setup(spp=8):
     try: im.media_type='MULTI_LAYER_IMAGE'
     except Exception: pass
     im.file_format='OPEN_EXR_MULTILAYER'; im.color_depth='16'; im.exr_codec='DWAA'
-if __name__=='__main__':
+def run():
     out,names,mode=sys.argv[1],sys.argv[2],(sys.argv[3] if len(sys.argv)>3 else '1'); T=timeline(); setup(); os.makedirs(out+'/exr',exist_ok=True)
     for k in (ORDER if names=='all' else names.split(',')):
         a,N=T[k]; fr=[int(float(x)*(N-1)) for x in mode[2:].split('/')] if mode.startswith('f=') else range(0,N,int(mode)); fr=[i for i in fr if mode.startswith('f=') or not os.path.exists(f'{out}/exr/{k}_{i:03d}.json')]
@@ -470,3 +470,5 @@ if __name__=='__main__':
             FX.clear(); t=i/FPS; f(t,i/max(1,N-1)); bpy.context.view_layer.update(); p=f'{out}/exr/{k}_{i:03d}'; S.render.filepath=p+'.exr'; bpy.ops.render.render(write_still=True)
             json.dump(dict(cam=[list(q) for q in CAM.matrix_world],f=CAM.data.lens/36*1280,fx=[{a:(b if not isinstance(b,(np.floating,np.integer)) else float(b)) for a,b in s.items()} for s in FX],style=LOOK[look],t=t+a/FPS),open(p+'.json','w'),default=float)
         print(k,'build %.1f'%(t1-t0),'per frame %.2f'%((time.time()-t1)/len(fr)),flush=True)
+
+if __name__=='__main__': run()

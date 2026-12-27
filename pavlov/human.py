@@ -69,7 +69,7 @@ EXPR={'blinkL':'eye-left-closure','blinkR':'eye-right-closure','wideL':'eye-left
 
 class Human:
     """parts: body skin, clothes (all skinned), rigid head/hand gear."""
-    def __init__(s,name,face={},macro=None,scale=1.,head=1.27,mats=None,outfit='tunic',hat='helmet',skin=(.62,.36,.24),brow=(.05,.03,.02),iris=(.10,.05,.02),stubble=.18,dirt=.12,hair=(.03,.02,.015),old=False,mous=False,cols=None,lod=1,belt=True,star=True):
+    def __init__(s,name,face={},macro=None,scale=1.,head=1.27,mats=None,outfit='tunic',hat='helmet',skin=(.62,.36,.24),brow=(.05,.03,.02),iris=(.10,.05,.02),stubble=.18,dirt=.12,hair=(.03,.02,.015),old=False,mous=False,cols=None,lod=1,belt=True,star=True,patch=False):
         c=_load(); s.name=name; s.stars=star; s.isold=old; s.names=c['names']; s.ix={b:i for i,b in enumerate(s.names)}
         face={**{'torso/measure-shoulder-dist-decr':.55,'torso/torso-vshape-decr':.0,'*eyes/#-eye-scale-incr':1.0,'neck/measure-neck-height-incr':.45},**face}; macro=macro or {'macrodetails/caucasian-male-young':1,'macrodetails/universal-male-young-averagemuscle-averageweight':1}
         V=c['V'].copy()
@@ -164,6 +164,7 @@ class Human:
         if outfit in('tunic','quilt'): s.straps(mats,V,N,thick[0],k,outfit)
         if hat: s.hat(hat,mats,rel,es,mid,V,G)
         if outfit!='woman' and hat!='scarf': s.hair(mats,hair,V,G,c['F'],N,rel,es,1 if hat is None else .45 if hat=='doppa' else .05)
+        if patch: s.patch(V,G,es)
         s.rest_fk()
         for o in s.objs(): rest(o.data)
     def add(s,nm,mask,F,V,mat,W,subs=1,cols=None,solid=0):
@@ -235,6 +236,14 @@ class Human:
                 p,i,w=s.facehit(V,G,x,z+wd*q*.5); VV.append(p+[0,-off*(1 if abs(q)<.5 else (.8 if nm=='brow' else .25)),0]); II.append((i,w))
         F=[[i*4+j,i*4+j+1,i*4+j+5,i*4+j+4] for i in range(len(path)-1) for j in range(3)]; W=np.zeros((len(VV),len(s.names))); W[:,s.ix['head']]=1
         o=mesh_obj(s.name+nm,np.array(VV),F,mat,1); s.parts.append([o,np.array(VV),W,II])
+    def patch(s,V,G,es):
+        """black patch over his left eye with a strap across the forehead"""
+        m=flat('epatch',(.012,.011,.012),.55); e=s.eyeL0; P=[]; c=e+np.array([0,0,-.03*es]); n1,n2=6,24; y0=min(s.facehit(V,G,c[0]+dx*es,c[2]+dz*es)[0][1] for dx in(-.2,0,.2) for dz in(-.15,.1,.25))
+        for j in range(n1+1):
+            q=j/n1
+            for i in range(n2): a=2*pi*i/n2; x=c[0]+es*.40*q*cos(a); z=c[2]+es*(.34*q*sin(a)-(.05*q if sin(a)<0 else 0)); y=min(s.facehit(V,G,x,z)[0][1]-.004,y0+.55*es*q**3)-.006*(1-q*q); P.append((x,y,z))
+        P=np.array(P); o=mesh_obj(s.name+'patch',P-s.J['head'],[[j*n2+i,j*n2+(i+1)%n2,(j+1)*n2+(i+1)%n2,(j+1)*n2+i] for j in range(n1) for i in range(n2)],m,1); s.rigid.append((o,'head',Matrix.Identity(4),''))
+        for p,q in(((e[0]-.28*es,e[2]+.12*es),(-1.12*es+0*e[0],e[2]+.98*es)),((e[0]+.3*es,e[2]+.10*es),(e[0]+.80*es,e[2]+.42*es))): s.strip('pstrap',[(p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t,es*.075,es*.05) for t in np.linspace(0,1,12)],V,G,m)
     def brows(s,col,rel,eL,eR,es,V,G,mats,old):
         m=flat(s.name+'brow',col,.9)
         for e,sg in((eL,1),(eR,-1)):
@@ -275,6 +284,10 @@ class Human:
             lathe([(1.10,-.14),(1.36,-.16),(1.47,.05),(1.48,.45),(1.40,.68),(1.22,.66)],mats['fur'],wave=fur); s.star(mats,rx,ry,cy,z0,top,1.50,.32)
         elif kind=='pilotka':
             lathe([(1.08,-.02),(1.13,.0),(1.14,.5),(1.12,.52),(1.02,.55),(.7,1.15),(.3,1.35)],mats['top'],wave=lambda t,r,z,x,y,zz:(x*(1-.55*max(0,z-.45)),y,zz+.01*max(0,-sin(t))))
+        elif kind=='brodie':
+            lathe([(1.04,-.0),(1.05,-.03),(1.60,.00),(1.62,.04),(1.32,.20),(1.25,.48),(1.10,.82),(.80,1.08),(.42,1.21),(.1,1.24)],mats['helmet'],front=.03)
+        elif kind=='beret':
+            lathe([(1.09,-.02),(1.13,.02),(1.14,.20),(1.40,.45),(1.42,.70),(1.05,.98),(.5,1.10),(.05,1.12)],flat('beret',(.045,.060,.028),.9),wave=lambda t,r,z,x,y,zz:(x-.018*(z>.3),y,zz+(.35*x if z>.3 else 0)))
         elif kind=='star!': pass
         elif kind=='doppa':
             lathe([(1.08,.10),(1.13,.10),(1.13,.70),(1.10,.80),(.75,1.12),(.3,1.28),(.05,1.32)],mats['doppa'],wave=lambda t,r,z,x,y,zz:(x*(1+.05*abs(cos(2*t))),y*(1+.05*abs(cos(2*t))),zz))
@@ -403,8 +416,9 @@ def eye_mat(iris):
 
 def uniform(kind):
     f=flat; base=dict(skin=f('skin',(1,1,1),.55,colattr=True,bump=(260,.05)),dark=f('dark',(.015,.01,.01),.8),teeth=f('teeth',(.65,.6,.5),.4),leather=f('leather',(.10,.045,.018),.5,bump=(120,.15)),brass=f('brass',(.75,.5,.18),.3,.9),canvas=f('canvas',(.46,.36,.16),.9,bump=(300,.2)),red=f('red',(.65,.02,.015),.35),boots=f('boots',(.022,.018,.016),.42,bump=(60,.12)),tab=f('tab',(.45,.04,.03),.7),fur=f('fur',(.075,.088,.045),1.,bump=(150,1.)),scarf=f('scarf',(.30,.20,.15),.9,bump=(90,.2)),doppa=doppa())
-    cloth=dict(tunic=((.105,.145,.034),(.078,.110,.030),(.040,.078,.018)),quilt=((.130,.140,.045),(.085,.105,.032),(.040,.078,.018)),german=((.085,.115,.130),(.070,.090,.105),(.045,.060,.070)),coat=((.13,.10,.075),(.06,.055,.055),(.1,.1,.1)),woman=((.09,.10,.15),(.05,.05,.06),(.1,.1,.1)),suit=((.028,.055,.150),(.022,.040,.100),(.1,.1,.1)))[kind]
+    cloth=dict(tunic=((.105,.145,.034),(.078,.110,.030),(.040,.078,.018)),quilt=((.130,.140,.045),(.085,.105,.032),(.040,.078,.018)),german=((.085,.115,.130),(.070,.090,.105),(.045,.060,.070)),canada=((.190,.130,.045),(.165,.112,.040),(.085,.095,.032)),coat=((.13,.10,.075),(.06,.055,.055),(.1,.1,.1)),woman=((.09,.10,.15),(.05,.05,.06),(.1,.1,.1)),suit=((.028,.055,.150),(.022,.040,.100),(.1,.1,.1)))[kind]
     base['top']=f(kind+'top',cloth[0],.92,var=(3,.06)) if kind!='quilt' else quilt(cloth[0]); base['pants']=f(kind+'pants',cloth[1],.92,var=(3,.06)); base['helmet']=f(kind+'helmet',cloth[2],.34,.0,spec=.6); 
+    if kind=='canada': base['tab']=f('ctab',(.42,.03,.03),.7); base['canvas']=f('cstrap',(.36,.32,.17),.9)
     if kind=='german': base['tab']=f('gtab',(.03,.05,.04),.8); base['canvas']=f('gstrap',(.03,.028,.025),.6)
     base['bottomcoat']=f(kind+'sk',cloth[1],.92,var=(9,.2)); return base
 def quilt(c):

@@ -33,7 +33,17 @@ def word(tx,col,sz):
     im=im.crop((0,0,int(x+p),im.height)); W2=min(int(im.width*SX),W-20+2*p); im=im.resize((W2,im.height),Image.LANCZOS); return np.asarray(im,'f')/255,np.array(col,'f'),p
 def blur(a,s):
     import cv2; return cv2.GaussianBlur(a,(0,0),s)
-def main(png,lang,out,wav):
+def pump(track,N,off=.085):
+    """per-frame screen kick (zoom, dx, dy, angle) from the bass hits of the music: hard on the hit, gone before the next one"""
+    import soundfile as sf; from scipy.signal import butter,sosfiltfilt,find_peaks
+    x,sr=sf.read(track); x=(x.mean(1) if x.ndim>1 else x)[int(off*sr):]; y=sosfiltfilt(butter(3,[30,75],'band',fs=sr,output='sos'),x); h=sr//96; n=len(y)//h; e=np.sqrt((y[:n*h].reshape(n,h)**2).mean(1)); e=np.convolve(e,np.ones(4)/4,'same'); e/=np.percentile(e,99)
+    d=np.maximum(0,e-np.concatenate([np.zeros(5),e[:-5]])); p,_=find_peaks(d,height=.25,distance=20); K=np.zeros((N,4)); r=np.random.RandomState(4)
+    for j,q in enumerate(p):
+        t0=q*h/sr-.02; a=min(1.,d[q]/.6); sg=1 if j%2 else -1; an=r.uniform(-.5,.5)
+        for i in range(max(0,int(np.ceil(t0*FPS-.5))),min(N,int(t0*FPS)+10)):
+            u=max(0,i/FPS-t0); k=a*np.exp(-u*11); K[i]=np.maximum(K[i,0],.042*k),sg*7*k*np.cos(u*44),(9*k*np.cos(u*50+an)),sg*.45*k*np.cos(u*40)
+    return K
+def main(png,lang,out,wav,track=None):
     import cv2; sys.path.insert(0,HERE); TL={}; ORDER=['s%02d'%i for i in range(1,27)]; D={'s10':.5,'s11':.5,'s14':.5,'s15':.5,'s17':.5,'s18':.5,'s19':.5,'s20':.5,'s24':2,'s25':2,'s26':3}; q=0
     for k in ORDER: d=D.get(k,1); a,z=round(q*BAR*FPS),round((q+d)*BAR*FPS); TL[k]=(a,z-a); q+=d
     N=sum(v[1] for v in TL.values()); ev=[]
@@ -47,7 +57,7 @@ def main(png,lang,out,wav):
     g=np.zeros((H,1,1),'f'); g[:,0,0]=np.clip((np.arange(H)-H*.52)/(H*.36),0,1)**1.1*.90
     still=out.endswith('.png'); pick={e[1]-3 for e in ev}; SH=[]
     enc=None if still else subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-i',wav,'-vf','scale=1080:1920:flags=lanczos,unsharp=5:5:.35','-c:v','libx264','-crf','19','-preset','medium','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','aac','-b:a','192k','-movflags','+faststart','-t',str(N/FPS),out],stdin=subprocess.PIPE)
-    last=None; miss=0
+    last=None; miss=0; PU=pump(track,N) if track else None
     for k in ORDER:
         s0,n=TL[k]
         for i in range(n):
@@ -67,6 +77,8 @@ def main(png,lang,out,wav):
                         e=1-(1-u)**3; sc=1.16-.16*e; al=e*(np.clip((z-t)/2,0,1) if z-a>12 else 1); mm=cv2.resize(m,None,fx=sc,fy=sc,interpolation=cv2.INTER_AREA if sc<1 else cv2.INTER_LINEAR); hh,ww=mm.shape; x0=int(W/2-ww/2); y0=int(y+h/2-hh/2); X0,Y0=max(0,x0),max(0,y0); X1,Y1=min(W,x0+ww),min(H,y0+hh); mm=mm[Y0-y0:Y1-y0,X0-x0:X1-x0]; sh=blur(mm,7)
                         R=x[Y0:Y1,X0:X1]; R*=(1-np.clip(sh*1.1,0,.75)*al)[...,None]; R[:]=R*(1-mm*al)[...,None]+c[::-1]*(mm*al)[...,None]
                     y+=h
+            if PU is not None and PU[t,0]>.001:   # the screen jumps with the bass
+                z,dx,dy,an=PU[t]; M=cv2.getRotationMatrix2D((W/2,H/2),an,1+z+.004); M[0,2]+=dx; M[1,2]+=dy; x=cv2.warpAffine(x,M,(W,H),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT)*(1+z*1.6)
             if t<5: x*=(t+1)/6
             if t>=N-14: x*=max(0,(N-1-t)/14)
             if still: SH.append(cv2.resize(np.clip(x,0,255).astype('u1'),(190,338),interpolation=cv2.INTER_AREA)); continue
@@ -75,4 +87,4 @@ def main(png,lang,out,wav):
         while len(SH)%13: SH.append(SH[0]*0)
         cv2.imwrite(out,np.vstack([np.hstack(SH[i:i+13]) for i in range(0,len(SH),13)])); return
     enc.stdin.close(); enc.wait(); print(out,N,'frames, missing',miss)
-if __name__=='__main__': main(*sys.argv[1:5])
+if __name__=='__main__': main(*sys.argv[1:6])
