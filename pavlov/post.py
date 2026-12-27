@@ -1,0 +1,72 @@
+"""EXR + fx.json -> graded PNG: painted sky, fog, depth-tested smoke/fire/snow sprites, bloom, vignette, grain."""
+import sys,os,json,glob,numpy as np,cv2,OpenEXR
+from multiprocessing import Pool
+W,H=720,1280
+def fbm(n,seed,o=5):
+    r=np.random.RandomState(seed); a=np.zeros((n,n),'f')
+    for k in range(o): s=2**(k+2); g=r.rand(s,s).astype('f'); g=np.pad(g,((0,1),(0,1)),'wrap'); a+=cv2.resize(g,(n+n//s,n+n//s),interpolation=cv2.INTER_CUBIC)[:n,:n]*.55**k
+    a-=a.min(); return a/a.max()
+yy,xx=np.mgrid[-1:1:256j,-1:1:256j].astype('f'); RR=np.hypot(xx,yy)
+SM=[np.clip((1.05-RR)*1.5+(fbm(256,i)-.55)*1.5,0,1)**1.3*np.clip((1-RR)*3,0,1) for i in range(8)]; SHD=[np.clip(.62+.55*(fbm(256,i+50)-.5)-.33*yy,0,1.3) for i in range(8)]
+FI=[np.clip((1-RR)*1.3+(fbm(256,i+20)-.55)*1.5,0,1)**1.5*np.clip((1-RR)*4,0,1) for i in range(8)]; GL=np.clip(np.exp(-RR**2*5)-np.exp(-5),0,1)
+CL=fbm(512,77,6)
+def paste(img,z,cx,cy,rad,tex,shade,col,a,d,add,rot,soft):
+    if rad<.7 or a<=.003 or rad>4000: return
+    x0,x1,y0,y1=int(max(0,cx-rad)),int(min(W,cx+rad+1)),int(max(0,cy-rad)),int(min(H,cy+rad+1))
+    if x1<=x0 or y1<=y0: return
+    M=cv2.getRotationMatrix2D((0,0),0,1); c,s=np.cos(rot),np.sin(rot); k=127.5/rad
+    M=np.array([[c*k,-s*k,127.5-(c*(cx-x0)-s*(cy-y0))*k],[s*k,c*k,127.5-(s*(cx-x0)+c*(cy-y0))*k]],'f')
+    f=lambda t: cv2.warpAffine(t,M,(x1-x0,y1-y0),flags=cv2.INTER_LINEAR|cv2.WARP_INVERSE_MAP)
+    t=f(tex)*a; t=t*np.clip((z[y0:y1,x0:x1]-d)/soft+.5,0,1); t=t[...,None]; R=img[y0:y1,x0:x1]; col=np.array(col,'f')
+    if add: R+=t*col
+    else: R*=1-t; R+=t*col*(f(shade)[...,None] if shade is not None else 1.)
+def tone(x):
+    x=np.maximum(x,0); a,b,c,d,e=2.51,.03,2.43,.59,.14; return np.clip(x*(a*x+b)/(x*(c*x+d)+e),0,1)
+def one(p):
+    out=p.replace('.exr','.png').replace('/exr/','/png/')
+    if os.path.exists(out) and os.path.getmtime(out)>os.path.getmtime(p): return
+    f=OpenEXR.File(p); C=None;z=None
+    for q in f.parts:
+        for n,c in q.channels.items():
+            if 'Combined' in n or n in('RGBA',): C=np.array(c.pixels,'f')
+            if n.endswith('Depth.Z') or n.endswith('Depth.V') or 'Depth' in n: z=np.array(c.pixels,'f')
+    if C is None or C.ndim<3: raise Exception([list(q.channels) for q in f.parts])
+    if C.shape[0]!=H: C=cv2.resize(C,(W,H)); z=cv2.resize(z.reshape(C.shape[0]//2 if 0 else z.shape[0],-1),(W,H),interpolation=cv2.INTER_NEAREST)
+    z=z.reshape(H,W); X=json.load(open(p.replace('.exr','.json'))); cam=np.array(X['cam']); fl=X['f']; ip=np.linalg.inv(cam); st=X['style']; t=X['t']
+    # sky
+    u=(np.arange(W)-W/2+.5)/fl; v=-(np.arange(H)-H/2+.5)/fl; U,VV=np.meshgrid(u,v); D=np.stack([U,VV,-np.ones_like(U)],-1)@cam[:3,:3].T; D/=np.linalg.norm(D,axis=-1,keepdims=True); el=D[...,2]
+    a=np.clip(el/st.get('skyh',.55),-.0,1)**.75; sky=np.array(st['hor'])*(1-a[...,None])+np.array(st['zen'])*a[...,None]
+    az=np.arctan2(D[...,0],-D[...,1]); cu=((az*.32+t*.002)*512%512).astype('f'); cv=((el*1.1)%1*511).astype('f'); cl=cv2.remap(np.pad(CL,((0,1),(0,1)),'wrap'),cu,cv,cv2.INTER_LINEAR); cl=np.clip((cl-.42)*2.6,0,1)*st.get('cloud',.5); sky=sky*(1-cl[...,None])+np.array(st['ccol'])*cl[...,None]
+    if 'sun' in st: s=np.array(st['sun'],float); s/=np.linalg.norm(s); g=np.clip(D@s,0,1); sky+=np.array(st['scol'])*(g**st.get('sp',14)*.55+g**220*1.6)[...,None]+(np.array(st['scol'])*4*(g>.9988)[...,None] if st.get('disc') else 0)
+    A=np.clip(C[...,3:4],0,1); fg=1-np.exp(-np.maximum(z-st.get('fnear',3),0)*st['fog']); fg=np.where(z>1e4,0,fg)[...,None]; fc=np.array(st.get('fcol',st['hor']))
+    im=(C[...,:3]*(1-fg)+fc*fg*A)+sky*(1-A); im=im.astype('f'); zz=np.where(A[...,0]<.5,1e5,z)
+    for S in sorted(X['fx'],key=lambda s:-s.get('_d',0) if 0 else 0) if 0 else X['fx']: 
+        q=ip@np.array([*S['p'],1.]); S['_d']=-q[2]; S['_q']=q
+    for S in sorted([s for s in X['fx'] if s['_d']>.15],key=lambda s:-s['_d']):
+        q=S['_q'];d=S['_d']; cx=W/2+q[0]/d*fl; cy=H/2-q[1]/d*fl; r=S['s']/d*fl; k=S['k']; sd=S.get('i',0)%8; ff=1-np.exp(-max(d-3,0)*st['fog']); 
+        if k=='smoke': paste(im,zz,cx,cy,r,SM[sd],SHD[sd],np.array(S['c'])*(1-ff)+fc*ff,S['a'],d,False,S.get('r',0),S['s']*.8)
+        elif k=='fire': paste(im,zz,cx,cy,r,FI[sd],None,S['c'],S['a'],d,True,S.get('r',0),S['s']*.6)
+        elif k=='glow': paste(im,zz,cx,cy,r,GL,None,S['c'],S['a'],d,True,0,S['s']*.5+.05)
+        elif k=='line':
+            q2=ip@np.array([*S['p2'],1.]); d2=-q2[2]
+            if d2<.15: continue
+            L=np.zeros((H,W),'f'); cv2.line(L,(int(cx*8),int(cy*8)),(int((W/2+q2[0]/d2*fl)*8),int((H/2-q2[1]/d2*fl)*8)),1.,max(1,int(r*2)),cv2.LINE_AA,3); L*=np.clip((zz-min(d,d2))*4,0,1); im+=(cv2.GaussianBlur(L,(0,0),.8)+cv2.GaussianBlur(L,(0,0),5)*1.2)[...,None]*np.array(S['c'],'f')*S['a']
+    # floating particles around the camera
+    for kd in st.get('air',[]):
+        r=np.random.RandomState(11+len(kd['k'])); N=kd['n']; B=kd.get('box',7.); p0=r.rand(N,3)*2*B; vel=np.array(kd['v']); p=p0+vel*t+np.sin(t*r.uniform(.6,2,(N,3))+r.rand(N,3)*6)*.18; p=(p-cam[:3,3]+B)%(2*B)-B
+        q=p@cam[:3,:3]; d=-q[:,2]; ok=(d>.6); q,d=q[ok],d[ok]; px=W/2+q[:,0]/d*fl; py=H/2-q[:,1]/d*fl; sz=kd['s']*(.5+r.rand(N)[ok])/d*fl; br=(.4+.6*r.rand(N)[ok])*(1 if kd['k']!='ember' else .5+.5*np.sin(t*9+np.arange(len(d))))
+        for x,y,s_,b,dd in zip(px,py,sz,br,d): paste(im,zz,x,y,min(max(s_*2.2,1.6),26),GL,None,kd['c'],b*kd['a']*min(1,14/max(s_*2.2,1)),dd,kd['k']!='ash',0,.1)
+    im*=st.get('exp',1)
+    b=np.maximum(im-st.get('bth',1.),0); bl=cv2.GaussianBlur(cv2.resize(b,(W//4,H//4),interpolation=cv2.INTER_AREA),(0,0),5)+cv2.GaussianBlur(cv2.resize(b,(W//8,H//8),interpolation=cv2.INTER_AREA),(0,0),9).repeat(2,0).repeat(2,1); im+=cv2.resize(bl,(W,H))*st.get('bloom',.35)
+    im=tone(im*.82); g=np.array(st.get('gain',(1,1,1))); im=im**(1/st.get('gam',1.0))*g
+    lum=im.mean(-1,keepdims=True); im=lum+(im-lum)*st.get('sat',1.12); im=np.clip(im,0,1); im=im*im*(3-2*im)*.35+im*.65
+    Y,X_=np.mgrid[-1:1:H*1j,-1:1:W*1j]; vg=1-.42*np.clip((X_**2*.6+Y**2*.8)-.25,0,1); im*=vg[...,None]
+    im=np.where(im<=.0031308,im*12.92,1.055*np.maximum(im,1e-6)**(1/2.4)-.055) if st.get('lin',True) else im
+    im+=np.random.RandomState(int(t*1000)%99999).normal(0,.011,(H,W,1)); 
+    if X.get('fade',1)<1: im*=X['fade']
+    if X.get('flash',0)>0: im=im+(1-im)*X['flash']*np.array([1,.9,.75])
+    os.makedirs(os.path.dirname(out),exist_ok=True); cv2.imwrite(out,(np.clip(im[...,::-1],0,1)*255+.5).astype('u1'))
+if __name__=='__main__':
+    P=sorted(sum([glob.glob(a) for a in sys.argv[2:]],[]))
+    with Pool(int(sys.argv[1])) as p: 
+        for _ in p.imap_unordered(one,P): pass
