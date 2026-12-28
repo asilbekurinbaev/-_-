@@ -112,13 +112,13 @@ def s03():
         P.put(bob(t,.5),roll=5*sin(t*1.7),pitch=1.5*sin(t*2.2),spin=t*40); s=E(np.clip((t-.5)/.5,0,1)); P.pilot(N_,t=t,head=(lerp(34,4,s),lerp(6,1,s),3),expr={**BRAVE,'smile':.55*ss(1.1,1.7,t),**blink(t,(.55,))},gaze=(0,0)); P.pilot(G,SEAT2,head=(-22,0,0),expr=BRAVE); P.scarf(N_,t); L.location=(1.0,-1.5,.65); L2.location=(-1.2,-.9,1.3)
         moonclouds(t,5,40,(-14,-8),16); h=np.array(P.M@Vector(N_.P['head']))+[0,0,.075]
         for i,(x,y,z,t0) in enumerate(((-7,26,3,.35),(6,32,6,1.2))): flak((x,y,z),t,t0,1.6,i+5)
-        cam(lerp((.62,-1.95,.98),(.30,-1.42,1.06),E(u)),h-[0,0,.10*(1-u)+.035],37,.008,t,roll=3*sin(t*1.3))
+        cam(lerp((.46,-1.95,.98),(.30,-1.42,1.06),E(u)),h-[0,0,.10*(1-u)+.035],37,.008,t,roll=3*sin(t*1.3))
     return 1,'moon',f
 @shot
 def s04():
     light('bigmoon',1.); P=[Plane(True,wires=i<2,ribs=False) for i in range(6)]; q=[(0,0,0),(-6.4,5,1.9),(6.6,6,-1.5),(-13,12,.3),(12.5,13,2.6),(1,17,4.4)]
     def f(t,u):
-        for i,p in enumerate(P): x,y,z=q[i]; p.put((x+4.0-t*4.2,24+y,7.2+z+.25*sin(t*2+i)),yaw=-68,pitch=2,roll=-9+4*sin(t*1.4+i),spin=t*40)
+        for i,p in enumerate(P): x,y,z=q[i]; p.put((x+6.0-t*6.5,24+y,7.2+z+.25*sin(t*2+i)),yaw=-68,pitch=2,roll=-9+4*sin(t*1.4+i),spin=t*40)
         moonclouds(t,8,64,(-7,-1),7,y=(14,130),x=62,a=.55,s=(6,12)); moonclouds(t,18,10,(9,14),10,y=(60,130),x=60,a=.25)
         cam(lerp((0,-6,1.4),(0,-3.4,1.9),u),(0,30,7.0),50,.006,t)
     return 1,'bigmoon',f
@@ -349,7 +349,7 @@ def s25():
 def s26():
     light('bigmoon',1.1); P=Plane(); N_=nadia(goggles='down'); G=pal(0,goggles='down',lod=0); Q=[Plane(True,wires=i<2,ribs=i<2) for i in range(4)]; L=lampp((0,0,0),200,(.80,.84,1),.5); q=[(-7.2,8,1.6),(7.4,9.5,-1.2),(-13,18,3.6),(13.5,20,2.0)]
     def f(t,u):
-        w=E(u); y=lerp(30,-1.0,w); p=np.array([1.6*(1-w)+.25*sin(t*1.3)*(1-w),y,lerp(5.0,-.55,w)])+bob(t); P.put(p,yaw=-6+6*w,pitch=4-4*w,roll=10*sin(t*1.1+.6),spin=t*40); P.pilot(N_,head=(6*sin(t),1,0),expr={**BRAVE,'smile':.7*ss(3.6,5,t)}); P.pilot(G,SEAT2,head=(12*sin(t*1.3),0,0)); P.scarf(N_,t); exhaust(P,t); L.location=p+[1.3,-4.6,.5]
+        w=.35*u+.65*E(u); y=lerp(30,-1.0,w); p=np.array([1.6*(1-w)+.25*sin(t*1.3)*(1-w),y,lerp(5.0,-.55,w)])+bob(t); P.put(p,yaw=-6+6*w,pitch=4-4*w,roll=10*sin(t*1.1+.6),spin=t*40); P.pilot(N_,head=(6*sin(t),1,0),expr={**BRAVE,'smile':.7*ss(3.6,5,t)}); P.pilot(G,SEAT2,head=(12*sin(t*1.3),0,0)); P.scarf(N_,t); exhaust(P,t); L.location=p+[1.3,-4.6,.5]
         for i,h in enumerate(Q): x,yy,z=q[i]; h.put((x+p[0]*.5,y+yy,p[2]+z+.3*sin(t*1.7+i*2)),yaw=-4,roll=6*sin(t*1.2+i),pitch=2,spin=t*40)
         moonclouds(t,8,64,(-13,-6),13,y=(-4,130),x=60,a=.55,s=(7,14)); cam((.35,-8.3,.95),(p[0]*.4,p[1],p[2]*.7+.95*w+.3*(1-w)),lerp(48,25,w),.010,t,roll=3*sin(t*.8))
     return 3,'bigmoon',f
