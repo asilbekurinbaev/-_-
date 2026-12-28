@@ -19,3 +19,10 @@ The English version was made with the music track given to `titles.py` as a 5th 
 `film_leo.py OUT all` renders it with the same parts. Set `STORY=leo` for `music.py` (`sfx_leo.py`) and `titles.py` (`captions_leo.py`).
 Final files (stored without sound for the same reason): `leo_major_uz.mp4`, `leo_major_en.mp4`. Both have the bass jump.
 Sources differ on the number of prisoners (from ten to more than fifty) and on who set fire to the Gestapo building; the counter scenes are illustrative.
+
+## Third film: Night Witches, Nadezhda Popova
+
+`film_witch.py OUT all` renders it; `plane.py` holds the Po-2 biplane. `post.py` draws the searchlight beams and the spinning propellers. Set `STORY=witch` for `music.py` (`sfx_witch.py`) and `titles.py` (`captions_witch.py`).
+Final files (stored without sound for the same reason): `night_witches_uz.mp4`, `night_witches_en.mp4`. Both have the bass jump.
+The scenes are illustrative and the faces are not real likenesses. The crews flew without parachutes for most of the war, not all of it. The wording of the “Nadia, how did you do it?” line follows her 2010 remark, not an exact quotation.
+Sources: [Popova](https://en.wikipedia.org/wiki/Nadezhda_Popova), [obituary](https://www.mishalov.com/popova-obit.html), [Night Witches](https://en.wikipedia.org/wiki/Night_Witches), [National WWII Museum](https://www.nationalww2museum.org/war/articles/night-witches-soviet-women-pilots-who-terrified-nazi-soldiers).
