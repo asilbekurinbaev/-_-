@@ -26,3 +26,11 @@ Sources differ on the number of prisoners (from ten to more than fifty) and on w
 Final files (stored without sound for the same reason): `night_witches_uz.mp4`, `night_witches_en.mp4`. Both have the bass jump.
 The scenes are illustrative and the faces are not real likenesses. The crews flew without parachutes for most of the war, not all of it. The wording of the “Nadia, how did you do it?” line follows her 2010 remark, not an exact quotation.
 Sources: [Popova](https://en.wikipedia.org/wiki/Nadezhda_Popova), [obituary](https://www.mishalov.com/popova-obit.html), [Night Witches](https://en.wikipedia.org/wiki/Night_Witches), [National WWII Museum](https://www.nationalww2museum.org/war/articles/night-witches-soviet-women-pilots-who-terrified-nazi-soldiers).
+
+## Fourth film: Wojtek, the soldier bear
+
+`film_bear.py OUT all` renders it (54 s); `bear.py` builds the bear (smooth body, combed fur tufts, own rig). The music is an own composition: `music_bear.py out.wav` makes the track, the sound effects and `out.wav.kicks.json`. Picture and sound share one clock, `beats_bear.py`: 120 bpm at 24 fps, so a beat is exactly 12 frames. Cuts, steps, guns, explosions, captions and the screen kick all sit on it. Set `STORY=bear` for `titles.py` (`captions_bear.py`) and give it the track as fifth argument.
+Final files (stored without sound): `wojtek_uz.mp4`, `wojtek_en.mp4`.
+
+What is well documented: the cub from Iran (1942), the 22nd Artillery Supply Company, milk from a vodka bottle, wrestling, beer, enlistment as a private so that he could board the ship to Italy, Monte Cassino, the emblem of a bear with a shell, corporal, Edinburgh Zoo from 1947, death in 1963. What rests on the memories of soldiers and is partly disputed: how much he carried, that the crates were full and that he never dropped one, the tree. The film says "the men said" for that. The scenes themselves, for example the salute, are illustrations.
+Sources: [Wikipedia](https://en.wikipedia.org/wiki/Wojtek_(bear)), [Time](https://time.com/4731787/wojtek-the-bear-history/), [Snopes](https://www.snopes.com/articles/464800/wojtek-the-bear-wwii-polish-soldier/), [Culture.pl](https://culture.pl/en/article/one-photo-one-story-wojtek-the-soldier-bear), [IPN](https://eng.ipn.gov.pl/en/news/9982,On-15-November-1947-Wojtek-the-bear-was-moved-from-the-Anders-Army-to-the-Edinbu.html).
