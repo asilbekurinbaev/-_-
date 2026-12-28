@@ -37,7 +37,7 @@ def one(p):
     u=(np.arange(W)-W/2+.5)/fl; v=-(np.arange(H)-H/2+.5)/fl; U,VV=np.meshgrid(u,v); D=np.stack([U,VV,-np.ones_like(U)],-1)@cam[:3,:3].T; D/=np.linalg.norm(D,axis=-1,keepdims=True); el=D[...,2]
     a=np.clip(el/st.get('skyh',.55),-.0,1)**.75; sky=np.array(st['hor'])*(1-a[...,None])+np.array(st['zen'])*a[...,None]
     az=np.arctan2(D[...,0],-D[...,1]); cu=((az*.32+t*.002)*512%512).astype('f'); cv=((el*1.1)%1*511).astype('f'); cl=cv2.remap(np.pad(CL,((0,1),(0,1)),'wrap'),cu,cv,cv2.INTER_LINEAR); cl=np.clip((cl-.42)*2.6,0,1)*st.get('cloud',.5); sky=sky*(1-cl[...,None])+np.array(st['ccol'])*cl[...,None]
-    if 'sun' in st: s=np.array(st['sun'],float); s/=np.linalg.norm(s); g=np.clip(D@s,0,1); sky+=np.array(st['scol'])*(g**st.get('sp',14)*.55+g**220*1.6)[...,None]+(np.array(st['scol'])*4*(g>.9988)[...,None] if st.get('disc') else 0)
+    if 'sun' in st: s=np.array(st['sun'],float); s/=np.linalg.norm(s); g=np.clip(D@s,0,1); sky+=np.array(st['scol'])*(g**st.get('sp',14)*.55+g**220*1.6)[...,None]+(np.array(st['scol'])*st.get('dk',4)*(g>st.get('dc',.9988))[...,None] if st.get('disc') else 0)
     A=np.clip(C[...,3:4],0,1); fg=1-np.exp(-np.maximum(z-st.get('fnear',3),0)*st['fog']); fg=np.where(z>1e4,0,fg)[...,None]; fc=np.array(st.get('fcol',st['hor']))
     im=(C[...,:3]*(1-fg)+fc*fg*A)+sky*(1-A); im=im.astype('f'); zz=np.where(A[...,0]<.5,1e5,z)
     for S in sorted(X['fx'],key=lambda s:-s.get('_d',0) if 0 else 0) if 0 else X['fx']: 
@@ -47,6 +47,16 @@ def one(p):
         if k=='smoke': paste(im,zz,cx,cy,r,SM[sd],SHD[sd],np.array(S['c'])*(1-ff)+fc*ff,S['a'],d,False,S.get('r',0),S['s']*.8)
         elif k=='fire': paste(im,zz,cx,cy,r,FI[sd],None,S['c'],S['a'],d,True,S.get('r',0),S['s']*.6)
         elif k=='glow': paste(im,zz,cx,cy,r,GL,None,S['c'],S['a'],d,True,0,S['s']*.5+.05)
+        elif k=='fan':    # blurred propeller: stacked see-through fans, hidden behind anything nearer
+            if d<.4: continue
+            al=np.zeros((H,W),'f')
+            for a_,P in S['L']:
+                Q=np.array([ip@np.array([*w,1.]) for w in P]); dq=np.maximum(-Q[:,2],.2); m_=np.zeros((H,W),'f'); cv2.fillPoly(m_,[np.int32(np.stack([W/2+Q[:,0]/dq*fl,H/2-Q[:,1]/dq*fl],1)*8)],1.,cv2.LINE_AA,3); al+=m_*a_
+            al=cv2.GaussianBlur(al,(0,0),max(.8,r*.022))*np.clip((zz-d+.12)*8,0,1); im=im*(1-al[...,None])+al[...,None]*((fc*.55+np.array([.07,.035,.015]))*(1-ff)+fc*ff).astype('f'); im=im.astype('f')
+        elif k=='beam':   # searchlight: a soft cone from p (radius s) to p2 (radius s2), fading out
+            q2=ip@np.array([*S['p2'],1.]); a0=q[:3].copy(); b0=q2[:3].copy()
+            if -b0[2]<.3: w_=(-a0[2]-.3)/(b0[2]-a0[2]); b0=a0+(b0-a0)*w_
+            d2=-b0[2]; A0=np.array([W/2+a0[0]/d*fl,H/2-a0[1]/d*fl]); B0=np.array([W/2+b0[0]/d2*fl,H/2-b0[1]/d2*fl]); ax_=B0-A0; ln=np.hypot(*ax_)+1e-6; ax_/=ln; nn=np.array([-ax_[1],ax_[0]]); r2=S['s2']/d2*fl; gx,gy=np.meshgrid(np.arange(W,dtype='f'),np.arange(H,dtype='f')); al=((gx-A0[0])*ax_[0]+(gy-A0[1])*ax_[1])/ln; pe=np.abs((gx-A0[0])*nn[0]+(gy-A0[1])*nn[1]); al_=np.clip(al,0,1); wd=r+(r2-r)*al_+1; m_=np.clip(1-(pe/wd)**2,0,1)**1.2*(al>0)*(al<1.0)*(1-al_)**S.get('fo',.7); dz=1/((1-al_)/d+al_/d2); m_*=np.clip((zz-dz)/3+.5,0,1); im+=(m_*S['a'])[...,None]*np.array(S['c'],'f')
         elif k=='line':
             q2=ip@np.array([*S['p2'],1.]); d2=-q2[2]
             if d2<.15: continue
