@@ -25,7 +25,7 @@ T=[('s01',0,.5,[('STALINGRAD, 1942',b,60),('ONE HOUSE.',w,104,0.)],[('СТАЛИ
 ('s24',0,.5,[('BUT HE',w,96),('WENT HOME.',b,96)],[('У ЭСА',w,96),('УЙИГА ҚАЙТДИ.',b,80)]),('s24',.5,1,[('AND RAISED',w,88),('14 CHILDREN.',r,96)],[('14 ФАРЗАНД',r,94),('ТАРБИЯЛАДИ.',w,86)]),
 ('s25',0,1,[('KAMOLJON',r,104),('TURGUNOV',r,104,.12),('THE LAST DEFENDER.',w,68,.5)],[('КОМОЛЖОН',r,100),('ТУРҒУНОВ',r,102,.12),('ОХИРГИ ҲИМОЯЧИ.',w,74,.5)]),
 ('s26',.0,1,[('ONE HOUSE.',w,98),('58 DAYS.',w,98,.3333),('NEVER SURRENDERED.',r,68,.6667)],[('БИТТА УЙ.',w,98),('58 КУН.',w,98,.3333),('ТАСЛИМ БЎЛМАДИ.',r,76,.6667)])]
-if os.environ.get('STORY'): sys.path.insert(0,HERE); T=__import__('captions_'+os.environ['STORY']).T   # another film's captions
+if os.environ.get('STORY'): sys.path.insert(0,HERE); CM_=__import__('captions_'+os.environ['STORY']); T=CM_.T; BAR=getattr(CM_,'BAR',BAR)   # another film's captions
 SX=.86
 def word(tx,col,sz):
     f=ImageFont.truetype(F,sz); f.set_variation_by_axes([32,760]) ; bb=f.getbbox(tx); p=30; im=Image.new('L',(int((bb[2]-bb[0])*1.05)+2*p,int(sz*1.1)+2*p),0); d=ImageDraw.Draw(im); x=p-bb[0]
@@ -37,6 +37,12 @@ def blur(a,s):
 def pump(track,N,off=.085):
     """per-frame screen kick (zoom, dx, dy, angle) from the bass hits of the music: hard on the hit, gone before the next one"""
     import soundfile as sf; from scipy.signal import butter,sosfiltfilt,find_peaks
+    if os.path.exists(track+'.kicks.json'):   # exact hits written by the composer
+        import json; K=np.zeros((N,4)); r=np.random.RandomState(4)
+        for j,(t0,a) in enumerate(json.load(open(track+'.kicks.json'))):
+            sg=1 if j%2 else -1; an=r.uniform(-.5,.5); f0=int(round(t0*FPS))
+            for i in range(f0,min(N,f0+9)): u=(i-f0)/FPS; k=a*np.exp(-u*11); K[i]=[max(K[i,0],.042*k),sg*7*k*np.cos(u*44),9*k*np.cos(u*50+an),sg*.45*k*np.cos(u*40)]
+        return K
     x,sr=sf.read(track); x=(x.mean(1) if x.ndim>1 else x)[int(off*sr):]; y=sosfiltfilt(butter(3,[30,75],'band',fs=sr,output='sos'),x); h=sr//96; n=len(y)//h; e=np.sqrt((y[:n*h].reshape(n,h)**2).mean(1)); e=np.convolve(e,np.ones(4)/4,'same'); e/=np.percentile(e,99)
     d=np.maximum(0,e-np.concatenate([np.zeros(5),e[:-5]])); p,_=find_peaks(d,height=.25,distance=20); K=np.zeros((N,4)); r=np.random.RandomState(4)
     for j,q in enumerate(p):
@@ -45,7 +51,7 @@ def pump(track,N,off=.085):
             u=max(0,i/FPS-t0); k=a*np.exp(-u*11); K[i]=np.maximum(K[i,0],.042*k),sg*7*k*np.cos(u*44),(9*k*np.cos(u*50+an)),sg*.45*k*np.cos(u*40)
     return K
 def main(png,lang,out,wav,track=None):
-    import cv2; sys.path.insert(0,HERE); TL={}; ORDER=['s%02d'%i for i in range(1,27)]; D={'s10':.5,'s11':.5,'s14':.5,'s15':.5,'s17':.5,'s18':.5,'s19':.5,'s20':.5,'s24':2,'s25':2,'s26':3}; q=0
+    import cv2; sys.path.insert(0,HERE); TL={}; ORDER=['s%02d'%i for i in range(1,27)]; D={'s10':.5,'s11':.5,'s14':.5,'s15':.5,'s17':.5,'s18':.5,'s19':.5,'s20':.5,'s24':2,'s25':2,'s26':3}; D=getattr(globals().get('CM_'),'DUR',D); calm=getattr(globals().get('CM_'),'CALM',(9*BAR*FPS-150,int(9*BAR*FPS))); q=0
     for k in ORDER: d=D.get(k,1); a,z=round(q*BAR*FPS),round((q+d)*BAR*FPS); TL[k]=(a,z-a); q+=d
     N=sum(v[1] for v in TL.values()); ev=[]
     for k,a,z,en,uz in T:
@@ -67,7 +73,7 @@ def main(png,lang,out,wav,track=None):
             if im is None and still: im=cv2.imread(f'{png}/{k}_{i//3*3:03d}.png')
             if im is None: miss+=1; im=last if last is not None else np.zeros((H,W,3),'u1')
             last=im; t=s0+i; x=im.astype('f')
-            if i<4 and (t<9*BAR*FPS-150 or t>=int(9*BAR*FPS)) and k not in('s23','s24','s25','s26') :   # zoom punch with ghosts on the cut
+            if i<4 and (t<calm[0] or t>=calm[1]) and k not in('s23','s24','s25','s26') :   # zoom punch with ghosts on the cut
                 z_=[.075,.045,.022,.009][i]; x=sum(cv2.warpAffine(x,np.float32([[1+z_*q,0,-W/2*z_*q],[0,1+z_*q,-H*.4*z_*q]]),(W,H),borderMode=cv2.BORDER_REPLICATE) for q in(.4,.8,1.2,1.6))/4
             act=[e for e in ev if e[0]<=t<e[1]]
             if act:

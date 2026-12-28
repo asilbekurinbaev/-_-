@@ -25,7 +25,7 @@ LOOK=dict(
  cellar=dict(hor=(.05,.035,.05),zen=(.02,.015,.03),ccol=(0,0,0),cloud=0,fog=.01,fcol=(.05,.03,.05),air=[dict(k='dust',n=130,v=(.03,.02,.02),s=.005,c=(1.,.6,.25),a=.4,box=2.5)],exp=1.3,sat=1.18),
  garden=dict(hor=(1.05,.85,.55),zen=(.10,.36,.80),ccol=(1.25,.95,.70),cloud=.45,sun=(.45,1,.22),scol=(1.7,1.1,.5),sp=8,disc=True,fog=.007,fcol=(.75,.68,.50),air=[dict(k='petal',n=60,v=(.35,-.1,-.3),s=.012,c=(1.,.72,.70),a=.8,box=4)],sat=1.18,exp=1.1))
 RIM=dict(dusk=((1,.80,.42),3.2),red=((1,.74,.42),3.4),night=((.62,.70,1),1.7),dawn=((1,.76,.50),2.8),winter=((.85,.92,1),1.8),sunrise=((1,.80,.50),2.8),room=((1,.74,.38),1.9),cellar=((1,.62,.28),1.0),garden=((1,.88,.58),2.2)); RDIR=dict(dusk=(.5,.62,.56),red=(.6,.6,.5),night=(.55,.65,.5),dawn=(.5,.65,.56),room=(.5,.75,.42),cellar=(-.3,.8,.5))
-NORIM=('ground','hw','rw','cw','cfl','floor','ruinm','rb','hd','hg','trim','clay','roof','leaf','blossom','grass','mount','trunk','lampg','sky','eye','teeth')
+NORIM=('ground','hw','rw','cw','cfl','floor','ruinm','rb','hd','hg','trim','clay','roof','leaf','blossom','grass','mount','trunk','lampg','sky','eye','teeth','btuft')
 def light(k,key=1.,az=0):
     if k in('dusk','red'): world((.42,.27,.24),.62); sun((68,0,155+az),7.0*key,(1,.60,.24)); sun((56,0,-38+az),2.9*key,(1,.74,.48),.12)
     if k=='night': world((.24,.20,.58),.55); sun((55,0,160+az),4.2*key,(.55,.60,1)); sun((58,0,-40+az),1.5*key,(.62,.56,1),.15)
