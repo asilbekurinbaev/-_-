@@ -1,0 +1,29 @@
+const FI=k=>FIRE.map(x=>x*k);const tb=t=>(t-T0)/BT;const LIFE=.30;
+const cd=p=>Math.hypot(p[0]-cam.position.x,p[1]-cam.position.y,p[2]-cam.position.z);
+// ---------- rider at any distance ; yaw, k gallop amount
+function rider(p,yaw,ph,k,i,t,o={}){const D=cd(p);if(D<(o.near??2.4))return;const tc=o.torch??(i%4==0);if(D<(o.lod??34)){const lod=D>13;const h=horse({p,yaw,ph,k,lod,t,col:[HC.dark,HC.bay,HC.blk][i%3],pit:o.pit||0,feet:o.feet,pv:o.pv,nk:o.nk});const w=mongol(h,{i,lod,lean:.10+.22*k,hR:tc?[.22,1.62,.38]:o.up?[.05+.15*S(t*9+i),1.75,.30]:[.25,1.15,.34],wp:tc?null:(i%4==1?'sword':'spear'),wd:o.wd,sh:i%5==2?i:null});if(tc)torch(add(w.h[1],[0,-.25,0]),add(w.h[1],[0,.62,0]),.34,i*1.7,-.3*k,1,capsL);return h}
+ if(D<95)miniRider(p,yaw,ph,k,i,t);if(tc||D>95)E.glows.add([p[0],p[1]+2.9,p[2]],D>95?.42:.6,[hash(i*1.3),0,D>95?.55:.75,1.4])}
+// ---------- hero on horseback.  H(b)->{p,yaw,pit,feet,ph,air}  ; hits [[b,side]]
+const swA=(b,hs)=>{if(!hs.length)return[1.1,.3,1];let n0=null,n1=null;for(const h of hs){if(h[0]<=b)n0=h;else if(!n1)n1=h}const d1=n1?n1[0]-b:9,d0=n0?b-n0[0]:9;if(d1<.22){const u=1-d1/.22;return[mix(2.2,-.30,u*u),.75,n1[1]]}if(d0<.2){const u=1-(1-d0/.2)**2;return[mix(-.30,-1.15,u),mix(.75,1.3,u),n0[1]]}const e=n1?n1[0]-.22:(n0?n0[0]+.9:0),s=n0?n0[0]+.2:e-.8;const u=ss(s,e,b);return[mix(n0?-1.15:1.1,n1?2.2:1.1,u),mix(n0?1.3:.3,n1?.75:.3,u),mix(n0?n0[1]:1,n1?n1[1]:1,u)]};
+const heroH=(b,H,t,o={})=>{const q=H(b);return horse({t,col:HC.pale,mane:[.22,.23,.28],cl:[.30,.035,.03],em:.05,k:1,...q,...o})};
+function heroRide(b,H,t,hs=[],o={}){const h=heroH(b,H,t,o.h);const A=q=>o.sw?o.sw(q):swA(q,hs);const a=A(b);const hand=(a)=>[.30+.22*C(a[0]),1.20+.44*S(a[0]),.30*a[2]];
+ const st=seat(h,{B:o.rb?o.rb(h):pitchB(h.B,-h.pit*.5)});const w=stick({...st,col:WHITE,em:.30,lean:.24,hL:o.hL||[.42,1.02,-.06],hR:hand(a),look:o.look||0,...(o.pose||{})});const d=vdir(w,a[0],a[1]*a[2]),e=nrm(cross(w.R,d).map(x=>-x));kilij(w.h[1],d,e,1.12);
+ const Bs=s=>{const k=s.feet?0:(s.k??1),ph=s.ph||0,pt=(s.pit||0)+.10*S(ph*PI2+.6)*k,B0=basis(s.yaw||0),B=pitchB(B0,pt),pv=s.pv||0;const X=add(add(add(s.p,B0.F,pv),B0.U,1.2),[0,k?.09*S(ph*PI2-.9)*k+.02*k:0,0]);const sad=add(add(X,B.F,-.06-pv),B.U,.345);return{o:add(sad,B.U,-.86),B:pitchB(B,-pt*.5)}};const Hn=q=>{const e=Bs(H(tb(q)));return add(add(e.o,e.B.U,1.44),e.B.F,.14)};scarf(q=>Hn(q),t,o.wind||h.B0.F.map((x,i)=>-x*.9+(i==1?.22:0)),{seed:1.3,L:2.5,lag:.16,floor:-99,...o.so});
+ if(o.trail!==0)swordTrail(bb=>{const e=Bs(H(bb)),B=e.B,a=A(bb),d=vdir(B,a[0],a[1]*a[2]);const k=hand(a);const c=add(add(add(e.o,B.F,k[0]),B.U,k[1]),B.R,k[2]);return[add(c,d,.85),add(c,d,1.2)]},b,[.40,.52,.80]);return{h,w,d}}
+// ---------- arrows
+const arcP=(a,b,H,u)=>{const p=mix3(a,b,u);p[1]+=H*4*u*(1-u);return p};
+function shaft(a,b,t0,t1,H,t,o={}){if(t<t0||t>t1+(o.stay??0))return;if(t>t1){const d=nrm(sub(arcP(a,b,H,1),arcP(a,b,H,.97)));arrow(add(b,d,-.25),d,capsL,1.15);if(o.fire)E.flames.add(add(b,[0,.3,0]),.26,[a[2],0,1-(t-t1)/(o.stay||1),0]);return}const u=(t-t0)/(t1-t0),p=arcP(a,b,H,u);if(cd(p)<(o.near??1.0))return;const d=nrm(sub(arcP(a,b,H,Math.min(1,u+.01)),arcP(a,b,H,u-.01)));arrow(p,d,capsL,o.s||1.25,.22);if(o.fire){E.glows.add(p,.34,[hash(a[0]+a[2]),0,1.1,1.5]);for(let i=1;i<9;i++){const v=u-i*.018;if(v>0)E.glows.add(arcP(a,b,H,v),.20*(1-i/9),[hash(i),0,.8*(1-i/9),1.4])}}
+ else{const q=arcP(a,b,H,Math.max(0,u-.05));capsL.add(q,p,.002,.009,[.20,.24,.36],.35)}}
+const {caps,capsL}=new Proxy({},{get:(_,k)=>new Proxy({},{get:(_,m)=>(...a)=>E[k][m](...a)})});
+// volley landing on beat bi around point c
+function volley(bi,src,c,sp,t,o={}){const n=o.n||16;for(let i=0;i<n;i++){const s=hash(i*3.1+bi);const a=[src[0]+(hash(i+bi)-.5)*3,src[1],src[2]+(hash(i*1.9+bi)-.5)*(o.w||16)];const b=[c[0]+(hash(i*2.3+bi)-.5)*sp,c[1],c[2]+(hash(i*4.1+bi)-.5)*sp];if(o.gnd)b[1]=hT(b[0],b[2]);const t1=Tb(bi)+(s-.4)*(o.j??.16),t0=t1-(o.T||.75);shaft(a,b,t0,t1,o.H??2.5,t,{fire:o.fire?i%o.fire==0:0,stay:o.stay||0,near:o.near});if(o.water&&i<6)splash(b[0],b[2],t1,.5,t);if(o.gnd&&t>t1){puff(2,b,t-t1,i,.4,.25,.6);if(o.fire&&i%o.fire==0)burst(14,b,t-t1,i+bi,4,1,9,.6,.03)}}}
+const hoofDust=(H,b,t,k=1)=>{for(let i=0;i<16;i++){const u=nm(t*1.5+i/16),h=H(b-u*.95);if(h.air)continue;const z=(hash(i*3.3)-.5)*1.3;E.smoke.add([h.p[0]+z*.3,h.p[1]+.12+u*.85,h.p[2]+z*(1+u)],(.35+1.1*u)*k,[hash(i),.30*(1-u)*k,.85,0])}for(let i=0;i<4;i++){const q=Math.floor(b*2)/2-i*.5;const h=H(q);if(h.air)continue;chips(9,add(h.p,[.3,.05,0]),(b-q)*BT,q*7+i,3.4*k,[.16,.12,.085],.7,.022,.07)}};
+// one enemy horseman who is cut down on beat bi ; comes from +dir ahead of the hero
+function foeRider(bi,b,t,H,sd,i,o={}){const h=H(bi),F=basis(h.yaw).F,R=basis(h.yaw).R;const at=add(add(h.p,F,.55),R,1.35*sd);const a=(b-bi)*BT;if(a<-2.0||a>2.4)return;const v=o.v??7.5;const col=[HC.dark,HC.bay,HC.blk][i%3];const yaw=h.yaw+PI;
+ if(a<0){const p=add(at,F,-a*v);p[1]=hT(p[0],p[2]);const hh=horse({p,yaw,ph:t*2.4+i*.37,col,t,lod:cd(p)>16});mongol(hh,{i,lean:.30,hR:mix3([.1,1.7,.3],[.5,1.35,.2],ss(-.35,0,a)),wp:i%2?'sword':'spear',wd:i%2?undefined:add(F.map(x=>-x),[0,-.02,0])});return}
+ const st=v*.8*(1-Math.exp(-a*1.5));const p=add(add(at,F,-st*.75),R,sd*a*.9);const g0=hT(p[0],p[2]);const k=Math.min(1,a/.55);if(i%2){ // horse goes down
+  const B=rollB(pitchB(basis(yaw),-.75*S(Math.min(1,a/.8)*PI)),sd*1.35*ss(.15,.65,a));horse({c:[p[0],g0+mix(1.2,.36,ss(.1,.7,a)),p[2]],B,feet:[[.8+.2*S(a*14),.35],[.6,.3+.2*C(a*12)],[-.7,.3],[-.9,.4+.2*S(a*11)]],col,t});puff(6,[p[0],g0,p[2]],a-.3,i,1.1,.4,1)}
+ else{horse({p:add(p,F,-a*2),yaw:yaw+.4*sd*k,ph:t*2.4+i,col,t})}
+ flung(add(at,[0,1.1,0]),[F[0]*(3+3*hash(i))+R[0]*sd*(3+2*hash(i+1)),6.5+3.5*hash(i+2),F[2]*(3+3*hash(i))+R[2]*sd*(3+2*hash(i+1))],Tb(bi),t,i*1.7+2,{sax:1,floor:PH});burst(46,add(at,[0,1.9,0]),a,i*3,7,1.2);if(a<.25)light(add(at,[0,2.1,0]),FI(1.2*(1-a/.25)),.2)}
+const ground=(x,z)=>[x,hT(x,z),z];
+const SKY={moon:1,fire:[.06,.018,.004],fh:7,fd:.0065};
