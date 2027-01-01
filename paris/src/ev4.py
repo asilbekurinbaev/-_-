@@ -1,0 +1,12 @@
+S_(0,sea(7),.12);S_(0,fire(9),.08);S_(0,boom(),.4)
+for b in range(1,9):S_(b,creak(.4,34),.05)
+S_(10.02,boom(),.55);S_(11.2,thunder(),.4);cheer(2.4,.05,13)
+for b in range(13,20):S_(b,thud(),.45);S_(b,boom(),.2)
+S_(20.5,fire(6),.07);
+for b in(23,25,27):S_(b,boom(),.25)
+S_(28.7,boom(),.45);S_(30,thunder(),.4)
+for b in range(31,39):S_(b,boom(),.28);S_(b,crack(.4),.12)
+S_(39,sea(4.4),.10);S_(43,boom(),.4);S_(44,boom(),.5);land(45,1);cheer(6,.14,45);S_(45,horn(2.4,98),.2)
+sl(range(46,54))
+for b in(47,49,51,53):S_(b,splash(1.0),.22)
+S_(54,sea(8.6),.12);S_(54,fire(8.4),.05);S_(66,boom(),.6);S_(66,horn(3.4,73),.18);S_(70,thunder(),.35);S_(66,sea(7),.12)

@@ -1,0 +1,1 @@
+c=$1; ffmpeg -v error -y -framerate 30 -i fin$c/%04d.jpg -i snd$c.wav -vf scale=1920:1080:flags=lanczos -af volume=-1.2dB -c:v libx264 -preset medium -crf 19 -maxrate 9M -bufsize 18M -pix_fmt yuv420p -c:a aac -b:a 256k -t 54 -movflags +faststart c$c.mp4 && ls -la c$c.mp4
