@@ -40,3 +40,6 @@ const candle=(x,y,z,h,t,k=1)=>{caps.add([x,y,z],[x,y+h,z],.035,.032,[.62,.55,.40
 const planks=(x0,x1,z0,z1,y,n,k=1)=>{for(let i=0;i<n;i++){const z=mix(z0,z1,(i+.5)/n);BX([(x0+x1)/2,y-.05,z],[(x1-x0)/2,.05,(z1-z0)/n*.48],0,[.13*k*(.75+.5*hash(i)),.078*k,.045*k])}};
 // three ships side by side at full speed with the fleet behind
 const run9k=(t,b,X,near=6,o={})=>{nDet=0;const Z=[0,9.5,-9.5];for(let k=0;k<3;k++){const s=floatS(nDet++,X-(k?5:0),Z[k],t,{p:.05+.03*S(t*5+k)});oars(s,t*1.55,k,8,E.caps);crew(s,t*1.55,14);shipTorch(s,t,k*3+1);for(let i=0;i<7;i++){const u=nm(t*1.7+i/7);E.smoke.add([s.c[0]+8.2-u*2,WL+.5+1.7*u,Z[k]+(i%2?1:-1)*(.7+2.6*u)],.5+1.5*u,[hash(i+k),.42*(1-u),2.2,0])}if(!k){const p=prowP(s);rg(p,PI/2,{hip:.74,lean:.34,fL:[.40,.12,-.13],fR:[-.36,-.12,.13],hL:[.5,1.2,-.26],hR:[.0,1.80,.22],look:.05},t,{ax:1,sw:[1.5,.05],wind:[-.95,.16,.2],nk:()=>add(p,[.28,1.30,0])})}}if(!o.solo)armada(t,X-24,o.n||40,{v:1.5,near,wake:1})};
+
+// how high the prow of a floating ship rides now ; the camera goes up and down with it
+const bobY=(X,z,t,k=.85)=>{const a=seaH(X+6,z,t),b=seaH(X-6,z,t),m=seaH(X,z,t);return k*((a+b+2*m)/4+(a-b)/12*1.1*5.4)};
