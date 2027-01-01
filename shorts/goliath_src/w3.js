@@ -16,10 +16,10 @@ function S17(t,b){vis(['W']);let fl=0;for(const[bi]of BR)fl=Math.max(fl,1.1*hit(
  BR.forEach(([bi,x,z,s],i)=>{if(b<bi)return;const g=at3(x-1.5*(b-bi)*.8,z);GI(g,-PI/2,gWalk((b-bi)*.5+i*.25,i%2?GZ.idle:GZ.wR,.9),t,{s,eye:2.0,club:i%2});bolt(x+4,z*1.1,bi,b);puff(8,g,t-Tb(bi),bi,2.4,.4,1.6)});bolt(38,10,94,b);bolt(24,-16,95,b);
  for(let i=0;i<70;i++){const V=i%2,x=9+10*hash(i*1.3),z=(hash(i*3)>.5?1:-1)*(1.9+7*hash(i*5));const k=Math.max(0,b-92.2-hash(i));man(V?'V':'E',at3(x-k*3.4,z),b<92.2+hash(i)?PI/2:-PI/2,i,t*1.1,{run:k>0,near:2.0,torch:i%7==0,lean:-.1})}env(b,t,p,{k:.8})}
 // ---------- 96-102 : four stones left
-const P18=at3(8,0);const c18=PATH([[96,[2.9,1.35,1.0],[.30,1.36,.02],46],[98.6,[2.4,1.5,.45],[.30,1.38,.02],42],[100.2,[2.9,1.1,-.6],[.1,1.35,0],50],[102,[4.2,.8,-1.6],[.1,1.6,0],56]]);
+const P18=at3(8,0);const c18=PATH([[96,[3.2,1.35,.8],[.10,1.36,.20],48],[98.6,[2.7,1.5,.25],[.10,1.40,.26],46],[100.2,[3.0,1.1,-.6],[.1,1.38,.14],50],[102,[4.2,.8,-1.6],[.1,1.6,0],56]]);
 function S18(t,b){vis(['W']);let fl=Math.max(hit(b,96,5),hit(b,100,5));look(b,{...SKY4,moonD:[-.80,.46,.30],mR:.18,kd:[.5,.6,.4],fire:[.14,.040,.009],flash:.3*fl},[97,98,99,100,101]);const p=P18;sh(p,8);const q=c18(b);cam9([add(p,q[0]),add(p,q[1]),q[2]],b,t,[97,98,99,100,101],.02);const k=ss(99.6,100.3,b);
- const w=rg(p,PI/2,{hip:.84,lean:.06,fL:[.28,0,-.18],fR:[-.30,0,.18],hL:mix3([.44,1.12,-.02],[.46,1.30,-.24],k),hR:mix3([.24,1.0,.24],[.02,1.84,.16],k),look:mix(-.3,.1,k)},t,{wind:[-.8,.26,.5],so:{L:2.4,amp:1.3}});
- const pop=i=>.05*hit(b,96+i*.75+.25,4);for(let i=0;i<4;i++)STN(add(w.h[0],[.088*C(i*1.57+.5),.055+pop(i),.088*S(i*1.57+.5)]),.047+.3*pop(i));for(let i=0;i<4;i++)burst(12,add(w.h[0],[0,.1,0]),t-Tb(96.25+i*.75),i,1.6,.9,9,.4,.010);if(b>=99.9)slingA(w.h[1],b,{w:1+.4*(b-99.9),b0:99.9});
+ const w=rg(p,PI/2,{hip:.84,lean:.06,fL:[.28,0,-.18],fR:[-.30,0,.18],hL:mix3([.26,1.42,-.48],[.20,1.46,-.52],k),hR:mix3([.06,.98,.34],[.02,1.84,.16],k),look:mix(-.3,.1,k)},t,{wind:[-.8,.26,.5],so:{L:2.4,amp:1.3}});
+ const pop=i=>.05*hit(b,96+i*.75+.25,4);for(let i=0;i<4;i++)STN(add(w.h[0],[i<3?.062*C(i*2.09+.5):0,(i<3?.05:.115)+pop(i),i<3?.062*S(i*2.09+.5):0]),.036+.22*pop(i));for(let i=0;i<4;i++)burst(12,add(w.h[0],[0,.1,0]),t-Tb(96.25+i*.75),i,1.6,.9,9,.4,.010);if(b>=99.9)slingA(w.h[1],b,{w:1+.4*(b-99.9),b0:99.9});
  for(let bi=97;bi<102;bi++)for(let i=0;i<16;i++)chips(2,add(p,[3*(hash(i+bi)-.5),.02,3*(hash(i*3+bi)-.5)]),t-Tb(bi),i+bi,2.4,[.17,.16,.15],.8,.009,.014);
  for(let i=0;i<80;i++){const x=p[0]-2-8*hash(i*1.3)-3.2*Math.max(0,b-96),z=(hash(i*3)-.5)*17;if(Math.abs(z)<1.2)continue;man(i%2?'V':'E',at3(x,z),-PI/2,i,t*1.1,{run:1,near:2.4,torch:i%6==0})}env(b,t,p,{k:.4})}
 // ---------- 102-110 : four stones, four giants
