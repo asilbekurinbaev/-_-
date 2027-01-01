@@ -1,8 +1,10 @@
 # Title
-They Split The Army. Ragnar Was Waiting. | Siege of Paris, 845
+No Army Could Stop Ragnar. Then This Walked Out of the Church | Siege of Paris 845
 
 # Description
-March, 845. A hundred and twenty Viking ships row up the Seine. King Charles the Bald splits his army across both banks of the river, and the man called Ragnar attacks the smaller half.
+No army in the land could stop Ragnar at Paris. Then something else came for his men. The full story of the Viking siege of Paris, 845, in 3D animation.
+
+A hundred and twenty Viking ships row up the Seine. King Charles the Bald splits his army across both banks of the river, and the man called Ragnar attacks the smaller half.
 
 0:00 The ships
 0:54 The king's mistake
