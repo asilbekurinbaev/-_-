@@ -18,7 +18,7 @@ dur0=lambda y:max(np.nonzero(np.abs(y[:,0])>.02)[0])/SR
 last=-9
 for i,(c,b,sp,t,ex) in enumerate(LN):
     if c!=CH or not os.path.exists(f'vox/{i:02d}.wav'):continue
-    y,_=sf.read(f'vox/{i:02d}.wav');d=dur0(y);b=max(b,last+.35);j=int(tb(b)*SR);n=min(len(y),N-j);vox[j:j+n]+=y[:n]
+    y,_=sf.read(f'vox/{i:02d}.wav');y=y*{24:1.4,29:1.35,41:1.25,48:1.25}.get(i,1);d=dur0(y);b=max(b,last+.35);j=int(tb(b)*SR);n=min(len(y),N-j);vox[j:j+n]+=y[:n]
     e=[float(np.sqrt((y[int(k*SR/30):int((k+1)*SR/30),0]**2).mean())) for k in range(int(d*30)+1)];mx=max(e);e=[round(min(1,x/mx*1.2),2) for x in e]
     b1=b+d/BT_;last=b1;cs=chunks(t);tot=sum(len(q)+4 for q in cs);x=b;cap=[]
     for q in cs:
