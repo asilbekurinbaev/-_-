@@ -1,0 +1,18 @@
+def bell_(f=330,d=3.0):
+    t=T(d);return sum(a*np.sin(2*np.pi*f*k*t)*np.exp(-t*q) for k,a,q in((.5,.6,.9),(1,1,1.2),(1.19,.6,1.6),(1.5,.5,1.9),(2.0,.55,2.4),(2.74,.3,3.4),(4.1,.16,5)))*.32
+for k,b in enumerate((0,1,2,3,4,5)):S_(b,bell_(311 if k%2 else 262),.30,.2*(-1)**k)
+for b in(6.4,7.8):S_(b,bell_(262,2.4),.10)
+step(5,9,.05);S_(9.7,thud(),.10);S_(10.02,boom(),.55);S_(11.2,thunder(),.35);S_(10.02,horn(2.6,82),.16)
+for b in range(13,20):S_(b,bell_(392,.9),.12,.4*(-1)**b);S_(b,thud(),.3)
+cheer(5,.12,13);step(13,20,.09)
+S_(20,creak(.9,28),.18);S_(21,boom(),.4);clang(22,1.2);S_(22,boom(),.5);S_(22,crack(.6),.3)
+for b in range(23,29):S_(b,crack(.9),.45);S_(b,splash(1.3),.4,.6*(-1)**b);S_(b,boom(),.35);vol(b,.10)
+cheer(4.4,.10,23)
+for b in range(31,39):vol(b,.22);clang(b,.7);S_(b,crack(.4),.2)
+step(28.7,39,.10);S_(39,fire(4),.05)
+for b in(41,41.7):S_(b,thud(),.6);S_(b,crack(.3),.12)
+ram(43);ram(44);S_(43,creak(.6,26),.16);S_(44,creak(.6,24),.18);cut(44,0)
+land(45,1.3);S_(45,crack(1.4),.6);clang(45.3,1);cheer(6,.15,45);S_(45,horn(2.4,98),.18);sl(range(47,54))
+S_(54,lp(nz(8.4),500),.035)
+for b in np.arange(54.4,65,1.1):S_(b,hoof(.7),.05)
+S_(57,creak(.7,40),.05);S_(62,creak(.8,36),.05);S_(66,boom(),.4);S_(73.4,bell_(196,2.4),.20);S_(70,boom(),.3)

@@ -1,0 +1,7 @@
+const warp=t=>{let o=0;for(const h of FREEZE){const a=t-Tb(h);if(a>=0&&a<.30)o=a<.075?a*.92:.069*(1-(a-.075)/.225)}return t-o};
+window.boot=async(w,h)=>{const c=document.getElementById('c');c.width=w;c.height=h;const cc=document.createElement('canvas');cc.width=1920;cc.height=1080;cx=cc.getContext('2d');await document.fonts.load('italic 400 60px Ge');const sc=document.createElement('canvas');sc.width=sc.height=4;E.init(c,cc,sc);build();return 1};
+const cuts=()=>shots.map(s=>s[0]);
+window.shoot=(f,sub=1)=>{const t=f/FPS,b=(t-T0)/BT;caption(b);const s=shots.find(s=>b>=s[0]&&b<s[1])||shots[shots.length-1];let k=0;for(const[a,p]of HITS)if(b>=a&&b-a<1.2)k=Math.max(k,p*Math.exp(-(b-a)*4.6));const n=sub?(k>.25||(s[3]&&s[3].fast)?sub+1:sub):1;
+ let wipe=0;for(const[a,q]of WIPES){const d=1-Math.abs(b-a)/q;if(d>wipe){wipe=d;G.wCol.value.set(.035,.04,.07)}}G.wipe.value=ss(0,1,wipe);let fd=1;for(const[a,z]of BLACK)fd=Math.min(fd,b<(a+z)/2?ss(a+.35,a,b):ss(z-.35,z,b));G.fade.value=b>=0?fd:fd;G.time.value=t+60;G.exp.value=.92;G.ca.value=.0025*k;G.blast.value=0;G.vig.value=.62;G.sat.value=1.12;
+ E.frame(tt=>{const ta=warp(tt);const bb=Math.min((ta-T0)/BT,s[1]-.0005);s[2](ta,Math.max(bb,s[0]));flushSpl();const x=S(f*2.1)*.0055*k,y=C(f*1.7)*.0075*k;cam.fov*=1-.03*k;cam.updateProjectionMatrix();cam.rotateX(y);cam.rotateY(x);cam.rotateZ(S(f*1.3)*.006*k);cam.updateMatrixWorld()},[...Array(n)].map((_,i)=>t+i/n/FPS*.45));return 1};
+window.shot2=(f,sub,q)=>{window.shoot(f,sub);return document.getElementById('c').toDataURL('image/jpeg',q||.95)};

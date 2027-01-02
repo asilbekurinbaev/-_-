@@ -1,0 +1,1 @@
+mkdir -p full; for p in 1 2 3; do for k in 0 1 2 3; do node R/render.js full 1920 1080 2 0-9021/4+$k > R/r$k.log 2>&1 & done; wait; [ $(ls full | grep -c 'jpg$') -ge 9022 ] && break; done; echo fulldone > R/done

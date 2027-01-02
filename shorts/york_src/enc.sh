@@ -1,0 +1,1 @@
+ffmpeg -nostdin -loglevel error -y -framerate 30 -i full/%04d.jpg -i snd.wav -c:v libx264 -preset medium -crf 18 -maxrate 11.5M -bufsize 20M -pix_fmt yuv420p -vf "scale=out_color_matrix=bt709:out_range=tv" -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:a aac -b:a 256k -ar 48000 -af "volume=-0.6dB" -movflags +faststart -t 62.4 Ivar.mp4; echo enc done

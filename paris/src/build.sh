@@ -1,0 +1,2 @@
+c=$1;[ $c -gt 7 ] && exit 1; mkdir -p b$c; echo "const VO=$(cat vo$c.json 2>/dev/null || echo '[]');" > b$c/vo.js
+cat gen_head.js world.js gen_mid.js common.js kept.js b$c/vo.js lib.js $([ $c -gt 1 ] && echo kit.js) ch$c.js frame.js > film$c.js && npx esbuild film$c.js --bundle --outfile=b$c/bundle.js --log-level=warning && sed "s#node_modules/@f#../node_modules/@f#" page.html > b$c/page.html && cp render.js b$c/
